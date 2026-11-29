@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@mediabunny/aac-encoder": "1.61.6",
-    "cytoscape": "^3.34.0",
     "echarts": "^6",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",

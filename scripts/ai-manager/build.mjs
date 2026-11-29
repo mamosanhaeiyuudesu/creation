@@ -38,6 +38,7 @@ const APPS = [
   { app: 'kikigaki', root: 'apps/production/kikigaki/src' },
   { app: 'manabi', root: 'apps/production/manabi/src' },
   { app: 'genogram', root: 'apps/genogram/src' },
+  { app: 'miyako', root: 'apps/production/miyako/src' },
 ]
 
 // 画面に出すツール（この順に並べる）。どのツールかは呼び出し箇所のいまのパスで決める。
@@ -47,7 +48,7 @@ const TARGETS = [
   { id: 'kikigaki', match: (p) => p.startsWith('apps/production/kikigaki/src/') },
   { id: 'manabi', match: (p) => p.startsWith('apps/production/manabi/src/') },
   { id: 'nikki', match: (p) => /^apps\/ai-tools\/src\/.*\bnikki/.test(p) },
-  { id: 'miyako', match: (p) => /^apps\/ai-tools\/src\/.*\bmiyako/.test(p) },
+  { id: 'miyako', match: (p) => p.startsWith('apps/production/miyako/src/') },
   { id: 'genogram', match: (p) => p.startsWith('apps/genogram/src/') },
   { id: 'palette', match: (p) => /^apps\/ai-tools\/src\/.*\bpalette/.test(p) },
 ]

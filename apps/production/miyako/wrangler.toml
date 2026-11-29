@@ -1,0 +1,38 @@
+name = "miyako"
+main = ".output/server/index.mjs"
+compatibility_date = "2026-03-12"
+
+# カスタムドメイン（insightlens.jp は同一 Cloudflare アカウントの Zone である必要あり）
+# デプロイ時に DNS レコードと SSL 証明書が自動作成される
+routes = [
+  { pattern = "miyako.insightlens.jp", custom_domain = true }
+]
+
+# 秘密の値は secret で登録する:
+#   wrangler secret put NUXT_OPENAI_API_KEY               ← AI解説・「直近の傾向」の語の抽出
+#   wrangler secret put NUXT_MIYAKO_VECTOR_STORE_ID       ← vs_ で始まる Vector Store ID
+#   wrangler secret put NUXT_MIYAKO_ADMIN_KEY             ← /api/trends/run を x-admin-key で守る
+#   wrangler secret put NUXT_RESEND_API_KEY               ← 「ご意見」のメール送信
+
+[[d1_databases]]
+binding = "MIYAKO_DB"
+database_name = "miyako-db"
+database_id = "628b7ba7-cc61-4582-9608-2255dbdf699c"
+# 初回セットアップ:
+#   wrangler d1 create miyako-db
+#   wrangler d1 execute miyako-db --remote --file src/server/db/001_init.sql
+#
+# ※ ai-tools の whisper-db には相乗りしない
+
+# Cron Trigger
+#   "0 7 1 * *" = 毎月1日 UTC 7:00 ＝ JST 16:00 → miyako-trends（市の新しい会議録を取り込み「直近の傾向」を更新）
+# nuxt.config.ts の nitro.scheduledTasks の式と必ず揃えること。
+# ⚠️ Free プランは cron がアカウント全体で5個まで（残り4個は ai-tools が使っている）。
+[triggers]
+crons = ["0 7 1 * *"]
+
+[build]
+command = "yarn build"
+
+[assets]
+directory = ".output/public"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ ssr: false, layout: 'miyako' })
+definePageMeta({ ssr: false })
 
 useHead({ title: import.meta.dev ? '宮古議事録 (dev)' : '宮古議事録' })
 
@@ -333,7 +333,7 @@ async function fetchPhasesFor(word: string): Promise<AiPhase[]> {
   } catch {
     localStorage.removeItem(cacheKey)
   }
-  const data = await $fetch<{ phases: AiPhase[] }>('/api/miyako/keyword', {
+  const data = await $fetch<{ phases: AiPhase[] }>('/api/keyword', {
     method: 'POST',
     body: { word },
   })
@@ -378,7 +378,7 @@ async function fetchKeywordPair(source: string, target: string) {
 
   aiLoading.value = true
   try {
-    const data = await $fetch<{ phases: AiPhase[] }>('/api/miyako/keyword', {
+    const data = await $fetch<{ phases: AiPhase[] }>('/api/keyword', {
       method: 'POST',
       body: { word: source, wordB: target },
     })
@@ -403,7 +403,7 @@ function closePopup() {
 
 onMounted(async () => {
   if (window.innerWidth < 768) {
-    router.replace('/miyako')
+    router.replace('/')
     return
   }
   const [pairData, countData] = await Promise.all([

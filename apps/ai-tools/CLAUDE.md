@@ -18,7 +18,6 @@ wrangler deploy  # Cloudflare Workersへデプロイ
 NUXT_OPENAI_API_KEY=...
 NUXT_ANTHROPIC_API_KEY=...
 NUXT_GEMINI_API_KEY=...      # whisper文字起こしでGeminiを選んだ場合のGoogle AI Studio鍵（未設定だとGemini選択時にエラー）
-NUXT_MIYAKO_VECTOR_STORE_ID=...
 NUXT_ENCRYPTION_KEY=...   # 各ツールの本文・OAuthトークンの暗号化（32文字以上推奨）
 NUXT_FITBIT_CLIENT_ID=...      # Google Cloud の OAuth 2.0 クライアントID（fitbit連携用）
 NUXT_FITBIT_CLIENT_SECRET=...  # 同上シークレット
@@ -30,13 +29,10 @@ NUXT_NIKKI_GOOGLE_CLIENT_ID=...      # Google Cloud の OAuth 2.0 クライア�
 NUXT_NIKKI_GOOGLE_CLIENT_SECRET=...  # 同上シークレット
 NUXT_NIKKI_GOOGLE_REDIRECT_URI=...   # 例: https://<host>/api/nikki/google/callback
 NUXT_FARM_NEWS_ADMIN_KEY=...   # farm-news の手動実行API（/api/farm-news/run 等）を x-admin-key ヘッダーで守る秘密キー
-NUXT_MIYAKO_ADMIN_KEY=...      # miyako「直近の傾向」の手動実行API（/api/miyako/trends/run）を x-admin-key ヘッダーで守る秘密キー
 NUXT_FAL_KEY=...               # palette（FLUX LoRA 画像生成）の fal.ai API キー（fal.ai/dashboard/keys。スコープは API でよい）
 NUXT_FAL_ADMIN_KEY=...         # palette の残高表示用。fal.ai の ADMIN スコープの鍵（残高は API スコープの鍵では 403。無くても生成は動く）
 ```
 
-※ `NUXT_MIYAKO_VECTOR_STORE_ID` は `vs_` で始まるIDであること（2026-09-18時点、ローカルの `.env` には別の値が入っていて
-miyako のAI解説がローカルでは動かない状態だった。正しいIDは OpenAI の Vector Store 一覧の「宮古島市議会の議事録」）。
 
 ### 旧kikigaki（ai-tools の `/kikigaki`）のGoogle連携セットアップ
 
@@ -183,7 +179,7 @@ bulletsを持たない古い行は、`index.vue` の `cardBullets()` が各章�
   日付が全部空になっていないか一度確認する
 - AIの潮流分類がハルシネーションで5つのID以外を返したら `NEWS_FALLBACK_CURRENT`（`knowledge-work`）に丸める
 - プレビュー環境は `[env.preview.triggers] crons = []` で cron を止めてある。
-  triggers は継承されるキーなので、これが無いと本番と同じDBに対して二重に走る（miyako-trends も同様）
+  triggers は継承されるキーなので、これが無いと本番と同じDBに対して二重に走る
 - cron の曜日は UTC 基準。平日だけにするなら `0 22 * * 0-4`（UTC 日〜木 ＝ JST 月〜金）
 - **メールをやめた経緯**: Worker から SMTP は張れず、Cloudflare Email Sending は公式ドキュメント上
   「Workers Paid プランで利用可能」（月$5）。要約代が月180〜280円なのに通知だけで数倍かかるため見送った。
@@ -316,49 +312,7 @@ cron登録は無い＝Freeプランのcron上限（既存5個）に既に当た�
 **動作確認**: news と同じくローカルdevはD1が使えないため `/farm-news` は動かない（デプロイ後に管理APIを
 `curl` で叩いて確認する）。ログは `wrangler tail` の `[farm-news]` 接頭辞。
 
-### miyako「直近の傾向」のセットアップ
-
-2026-09-18追加。`/miyako` のトップ（最初のタブ「直近の傾向」）に、**最新の定例会でよく議論された言葉（バズ語）のワードクラウド**を出す。
-それまでトップだったネットワーク図（全体像を見る）は `/miyako/network` に移した（旧URLの `/miyako?cat=…` は全体像へ転送する）。
-市の[会議録PDFファイル](https://www.city.miyakojima.lg.jp/gyosei/gikai/gijiroku.html)を **毎月1日 JST 16:00 の cron（miyako-trends）** で見に行き、
-新しい会期があれば取り込む。**この cron 枠は mlb-sync のものを回した**（Freeプランの cron はアカウント全体で5個まで。ユーザー判断で mlb を止めた）。
-会議録は閉会から2〜3か月後に公開されるので月1回で足りる。詳しい設計は `src/server/utils/miyako-trends-run.ts` の冒頭コメント参照。
-
-**処理の分担（Workers Free の CPU 10ms に収めるため。いずれも実測で決めた）**:
-- PDF の文字化は **OpenAI の Vector Store** に任せる（既存の miyako のAI解説と同じ置き場に PDF を登録し、`/vector_stores/{id}/files/{file}/content` で本文を取り出す。373ページでも1回で全文が返った）。副次的に、新しい会期がAI解説の検索対象になる
-- 語の切り出しは **AI（gpt-4.1-mini）**。Worker で形態素解析すると43万字で約96ms かかるため。本文を約11万字ずつに分けて候補を出させる（定例会1回分は約32万トークンで、このアカウントの上限＝1分あたり20万トークンを1回で超える）
-- **語は2〜4字（カタカナ語だけ6字まで）にそろえる**（2026-09-19）。最初は名詞句を出させていたが、会議録は正式名称で書かれるので平均7.8字になり（「沖縄県消費生活センター宮古分室」など）、他のタブ（形態素で平均2字）と見た目が揃わないという指摘で変えた。**「2〜4文字で」と指示するだけでは守られなかった**（22語中17語が長すぎた）ので、話題名（topic・本文どおりで長くてよい）と短い語（term）を別々に書かせて term だけ使う（使える語が5→14語に増えた）。長さの判定は `isShortWord()`。変更後は平均4.0字。短い呼び方でも数えるので回数はむしろ増える（日米共同訓練53回→共同訓練61回）
-- AI は英数字を半角で書くが会議録は全角（「生成ＡＩ」4回・「生成AI」0回）。数える前に語の半角英数を全角にそろえる（`toFullWidth()`）
-- 回数を数えるのは **D1 の SQL**（`replace()` で消えた長さ÷語の長さ）。AIの言う回数は使わない。0回の候補＝AIが作った語として落ちる
-- **バズ度 = 今回の頻度 × log2((今回の頻度+1)/(過去3年の定例会の頻度+1))**（頻度は10万字あたり）。毎回出る語（学校・予算・職員）は沈む
-- 議案・条例の名前や手続きの語（陳情書・議決内容の一部変更・繰越明許費・〜会計補正予算…）は、AIへの指示だけでは守られなかったので `miyako-trends-ai.ts` の `PROCEDURAL_TERM` で機械的にも落とす
-
-**会期の状態**は `miyako_sessions.status` で持ち、found → indexed（Vector Store 登録。臨時会はここで完了）→ stored（本文を D1 に保存。定例会のみ）→ analyzed（バズ語を保存）と1段ずつ進む。
-途中で落ちても次回その続きから再開する。1回の呼び出しで本文を扱うのは1会期まで（CPU）、subrequest は48で打ち切る。
-- 取り込むのは **2025年以降の会期**（`MIYAKO_INGEST_FROM`）。最初の前処理で入れた会期（`miyako-file-ids.json`）は同じ会期名ならそのファイルを使い回す。**令和7年の第1〜3回はその前処理で漏れていて Vector Store にも features にも無かった**ので、ここで入れ直している
-- バズ語を計算するのは **2026年以降の定例会**（`MIYAKO_ANALYZE_FROM`）。それより前は比較対象として本文を持つだけ
-- 二重アップロードは、Vector Store の一覧（新しい順1ページ）に同じ会期名の attributes があれば使い回すことで防ぐ（ローカルと本番で D1 が別でも重複しない）
-
-初回セットアップ（**2026-09-18 に本番で実施済み**。作り直すときの手順として残す）:
-
-```bash
-wrangler d1 execute whisper-db --remote --file src/server/db/068_miyako_trends.sql
-node scripts/miyako-trends-backfill.mjs --remote     # 比較対象＝2023年以降の定例会11件の本文を D1 へ（約15MB。.env の VECTOR_STORE_ID が vs_ であること）
-wrangler secret put NUXT_MIYAKO_ADMIN_KEY
-# デプロイ後、deferred が空になるまで繰り返す（初回は3回＝令和7年第3回の本文 → 令和8年第2回 → 令和8年第4回）
-curl -X POST https://<host>/api/miyako/trends/run -H "x-admin-key: $NUXT_MIYAKO_ADMIN_KEY"
-```
-
-分析だけやり直す（AIへの指示を変えたとき）: `curl ... -H "Content-Type: application/json" -d '{"reanalyze":"令和8年第4回定例会"}'`。
-やり直しが失敗しても前回の結果がページに出続ける（status は成功するまで analyzed のまま）。
-
-作りの前提（触る前に読むこと）:
-- **`wrangler d1 execute --file` に流す SQL で `CASE … END,` と書かないこと**。wrangler の SQL 分割は「CASE」を複合文の始まりと見なし、直後に空白か `;` が続く「END」まで区切らないので、後ろの文が全部1つにつながって `SQLITE_TOOBIG` になる（バックフィルで実際に踏んだ）。D1 の1文の上限は UTF-8 で100KB＝全角約3.3万字なので、本文は25,000字ずつに分けている
-- AI の JSON 出力は、22語を書いたあと改行を2000行以上出し続けて上限で切れる崩れ方をした（実測）。`parseTerms()` は壊れた応答からも書き切れた語を拾い、説明文に混ざった `}]} Assistant has stopped…` のような残骸は `cleanNote()` が切り落とす
-- **OpenAI の残高切れも HTTP 429 で返る**（`type: insufficient_quota`）。1分あたりの上限と違い待っても戻らないので、再試行せずに止める
-- 費用は定例会1回あたり約20円（gpt-4.1-mini、約32万トークン）。臨時会はAIを呼ばない
-- **本番の CPU 時間の実測（2026-09-18、`wrangler tail`）: 初回の取り込み（PDF7本の登録＋本文54万字の保存）164ms、分析つきの回 62ms・78ms。いずれも outcome=ok**＝Free プランの「10ms」を大きく超えても打ち切られなかった。見積もり（10ms以内）より重かったので、処理を増やすときは tail の `cpuTime` を見ること（どこまで許されるかは確かめていない）
-- ローカル確認は `yarn build` 後に `wrangler dev --test-scheduled`（ローカル D1）で行った。`--var NUXT_MIYAKO_VECTOR_STORE_ID:<テスト用のvs>` で本番の Vector Store に触らずに試せる。cron は `curl "http://localhost:8787/__scheduled?cron=0+7+1+*+*"`。**wrangler dev 中にソースを続けて編集すると、自動の再ビルドが2つ重なって wrangler dev ごと落ちる**（止めてから編集する）
+> miyako（宮古島市議会の議事録分析）は 2026-11-30 に `apps/production/miyako` へ移した（miyako.insightlens.jp）。仕組みは [README](../production/miyako/README.md)。`/miyako/**` は routeRules で301する。
 
 ## アーキテクチャ
 
@@ -399,13 +353,7 @@ cronトリガーのFreeプラン上限（5個/アカウント）に当たった�
 | `/games/kendo2` | 剣道 三本勝負 第2弾。第1弾に**防御（L＝小手を守る／R＝面を守る、押している間だけ）・返し技・突き（X）・送り足（横ボタンの連打）・打ったあと打てない時間（1.5秒）**を足したもの。ロジックは第1弾をコピーして拡張した `src/utils/kendo2/`（判定の考え方が違うので共通化していない）。**どの構えにどの技が入るかは `kendo2/constants.ts` の `OPENINGS` 表**（構え＝面・突き／面を守る＝小手・胴／小手を守る＝面。崩れた相手にはどれでも入る）。構えている相手に入らない技は「外れ」、防御に止められたら「防いだ」＝打った側が0.75秒崩れ、防いだ側は0.5秒以内に打つと返し技（振りかぶり0.15秒・打てない時間を無視できる）。攻撃と防御を同じフレームで押したら防御優先、防御を押したまま攻撃を押したら防御を解いて打つ。届く距離は 小手 > 突き > 面 > 胴。秒数は子供の反応時間（約0.35秒）を基準に決めた提案値。剣士は関節のある人型（`kendo-client/renderer2.ts`、腕は2関節IK）。道場・審判・カメラは第1弾と共通の `DojoStage`（`renderer.ts`）、入力層 `InputManager` はアクションの種類を `InputConfig`（`KENDO1_INPUT`／`KENDO2_INPUT`）で受け取る共通クラス、ボタン設定画面は `components/kendo/KendoButtonConfig.vue`。割り当ての保存先は `kendo2:padBindings`（第1弾とは別） |
 | `/games/kendo0`・`/games/kendo`・`/games/kendo2` 共通 | **対象年齢で呼び分ける: 第0弾＝ようちえん／第1弾＝小学生（低学年）／第2弾＝小学生（高学年）**。3ページの上部に共通のタブ（`components/kendo/KendoTabs.vue`＝各ページへのリンク）を置いて切り替える。ゲーム一覧（`/games`）の剣道カードは1枚にまとめ、第0弾（ようちえん）を入口にしている。**試合前に「ふたりで／COMと」とCOMの強さ★1〜5を選ぶ**（`components/kendo/KendoSetup.vue`。第0弾だけ年齢も選ぶ。**ページを開いたときは3つとも必ず「ふたりで」から始める**＝COMで遊んだ後でも開き直すと戻る。覚えておくのはCOMの強さと年齢だけで、弾ごとに localStorage `kendoN:setup`）。**COMは白（右）固定**で、人は1台目のコントローラーかキーボードの赤側。COMは各弾のロジックの中の `com.ts`（`Kendo0Com`／`Kendo1Com`／`Kendo2Com`）＝**相手の状態を reaction フレーム遅れて見て入力を作るだけで、相手の入力の先読みはしない**。強さで変わるのは反応の遅さ（第0弾 0.7→0.2秒・第1弾 0.5→0.15秒・第2弾 0.45→0.2秒）、判断の正しさ（防御・返し技・技選び）、打つ積極さ。第2弾のCOMは「見てから防ぐ」だけだと★3以下はほとんど間に合わないので、届く距離では確率で読みで先に守る（`anticipate`）。テストで「上の★が下の★に勝ち越す」「同じ★どうしは五分」「試合が決着する」を COM 同士の対戦で確かめている。再戦（フレーム数が0に戻る）ときは COM を作り直すこと（COM は前の試合のフレーム数を覚えているため）。乱数は `kendo-shared/rng.ts`（種から決まる＝テストで再現できる） |
 | `/games/kendo`・`/games/kendo2` 共通 | **「🔊 あそびかた」ボタンで、子供向けの説明を声で読み上げる**（`composables/kendo/useSpeechGuide.ts`＝ブラウザ標準の Web Speech API。サーバー・API鍵・ログイン不要で、Macなら Kyoko などの日本語の声を使う）。1文ずつ読み上げ、ひらがな多めの字幕を画面下に出す。読み上げ中はゲームを止める。台本は `utils/kendo-client/guide.ts`（字幕用の `show` と、読みを自然にするための漢字まじりの `say` を分けている）。**ルールを変えたら台本も直すこと** |
-| `/miyako` | 宮古島市議会議事録 — トップは「直近の傾向」＝最新の定例会のバズ語ワードクラウド（月1回のcronで更新。上のセットアップ節）。語をクリックで回数・前回比・AIの一文、「詳しく見る」で既存のAI解説 |
-| `/miyako/network` | 全体像を見る — 単語の共起ネットワーク＋AI解説パネル（2026-09-18まで `/miyako` のトップだったもの。スマホは直近の傾向へ転送） |
 
-※ 全体像・議員で見るの静的データ（`pairs.json`・`speakers_meta.json`・`tfidf_*.csv`）は**2005〜2025年**の会議録から作ったもの（中身から確認: 2007年廃止の「助役」、2023年以降の「宿泊税」、第6期＝2025年〜の議員を含む）。キーワードで見るは Vector Store をその場で検索するので最新まで入る。各ページのこの表記は `components/miyako/MiyakoDataPeriod.vue` に集約してあるので、**静的データを作り直したらここの年も直すこと**。
-| `/miyako/keyword` | キーワード検索・議事録テキスト閲覧 |
-| `/miyako/member` | **ナビから外している（直接URLのみ）**。議員ごとのTF-IDFランキング（単語・カテゴリ別） |
-| `/miyako/yearly` | **ナビから外している（直接URLのみ）**。年別発言推移グラフ |
 | `/japanese-mlb-player` | 日本人MLB選手スタッツ（打者・投手、MLB Stats連携） |
 | `/kaki` | 柿の木 里親アプリ。里親は自分の木の詳細（成長写真・観察日記・病歴・応援コメント）を閲覧。`/kaki/admin` は農家用（木の登録編集・観察記録投稿・AI変換）。絵本トーンの専用レイアウト |
 | `/momo` | 桃農家向け 注文管理アプリ。SNSの会話ログを貼り付け→AI(Claude)が注文情報を構造化抽出→確認・修正して保存。納品日順一覧・品種×サイズ選果集計・佐川e飛伝III取込CSV出力（宛先空欄）。桃色の専用レイアウト（ナビ非表示・直接URL） |
@@ -490,10 +438,8 @@ cronトリガーのFreeプラン上限（5個/アカウント）に当たった�
   - タスクの完了(`kouba_subtasks.done`)・ジョブの稼働停止中(`kouba_tasks.paused`)の適用: `wrangler d1 execute whisper-db --remote --file src/server/db/069_kouba_done_paused.sql`（ALTER 含むので再実行不可。`ensureKoubaTables()`も同じ列を足すので、未適用のままでも最初のアクセスで列は追加されるが、正式にはこのマイグレーションを流す）
 - `WHISPER_DB` 相乗り（farm-simulator）: farm_simulator_weather_months（気象庁の日別値を1か月＝1行。`station`＋`ym` が主キー、`complete`=1 の月は取り直さない）/ farm_simulator_forecast（週間予報1行を上書き）。公開データなので user_id ではスコープしない。農家の記録は保存しない。テーブルは `ensureFarmSimulatorTables()` で自動生成もされる。
   - 適用: `wrangler d1 execute whisper-db --remote --file src/server/db/076_farm_simulator.sql`
-- `WHISPER_DB` 相乗り（miyako「直近の傾向」）: miyako_sessions（市の一覧で見つけた会期と取り込み状況 `status`）/ miyako_texts（定例会の本文。空白を詰めて25,000字ずつ）/ miyako_trend_terms（会期ごとのバズ語上位40語）/ miyako_trend_runs（実行ログ）。公開ページなので user_id ではスコープしない。テーブルは `ensureMiyakoTrendTables()` で自動生成もされる。
-  - 適用: `wrangler d1 execute whisper-db --remote --file src/server/db/068_miyako_trends.sql`
 - `MLB_DB`（`mlb-db`）: MLB選手・試合データ  
-  **2026-09-18に cron を止めた**（枠を miyako-trends に回したため。`/mlb` の成績は止めた時点のまま）。以下は止める前の記述。
+  **2026-09-18に cron を止めた**（枠を miyako の月次更新に回したため。miyako はその後 apps/production/miyako へ移した。`/mlb` の成績は止めた時点のまま）。以下は止める前の記述。
   `src/server/tasks/mlb-sync.ts` の Cron（**1日1回・UTC 7:00＝JST 16:00**）で同期していた。
   毎回シーズン全体を INSERT OR REPLACE する作りなので、1回の実行でおよそ6,800行書く。
   毎時にすると D1 無料枠の書き込み（10万行/日）をほぼ使い切るため1日1回にしている。
@@ -513,9 +459,6 @@ cronトリガーのFreeプラン上限（5個/アカウント）に当たった�
 | `farm-news.ts` | farm-news のRSS/Atom解析・記事本文抽出・D1アクセス。フィード解析部分は news.ts と同じロジックを複製（DRYより「ツールごとに独立して壊れる範囲を閉じる」既存方針に倣う）。news に無い**潮流アーカイブ（`farm_news_trend_snapshots`）のCRUD**と、公開ページ用の**秘密キー認証 `requireFarmNewsAdmin`**（`x-admin-key` ヘッダー。news の `getSessionUser` の代わり）を持つ |
 | `farm-news-ai.ts` | farm-news の要約＋重要度判定（AI/IoT関連度を最優先で見る）＋4潮流への分類、潮流ごとの考察（`synthesizeCurrentNarrative`。news と同じ3章だが「これから（予測）」を厚めに書かせ、日本の状況にも触れさせる）に加え、**news に無い** `synthesizeMonthSnapshot`/`synthesizeYearSnapshot`（潮流アーカイブの月次/年次サマリー生成）・`synthesizeHistoricalYearSnapshot`（Web検索で過去年を調べて年次サマリーを直接生成。モデルはHaikuではなくSonnet 5.5） |
 | `farm-news-run.ts` | farm-news の本処理。`runFarmNewsDigest`/`runFarmNewsTrends` は news-run.ts と同じ分割方針（subrequest上限対策）。**news に無い** `runFarmNewsArchive`（潮流アーカイブのバックフィル生成。月次→年次の順にまだ無い期間だけ埋める。詳しい設計はファイル内コメント参照）・`runFarmNewsHistoricalBackfill`（実データの無い過去年をWeb検索で埋める。年1〜2件/回） |
-| `miyako-trends.ts` | miyako「直近の傾向」の部品。市の会議録一覧の解析（`parseMinutesList`＝ファイル名に規則が無いのでリンク文字列から会期名と日付を読む）・本文の整形（`normalizeMinutesText`＝空白・改行を全部詰める。バックフィルのスクリプトにも同じ処理がある）・D1（会期の状態・本文・バズ語・実行ログ。語の出現回数は `countTermsBySession` が SQL で数える）・OpenAI Vector Store（PDFの登録と、文字化された本文の取り出し） |
-| `miyako-trends-ai.ts` | miyako「直近の傾向」の AI 部分。本文を分けて「具体的な話題を表す語句」の候補を出させる（回数は数えさせない）。429 の待ち・残高切れで止める・崩れた JSON から書き切れた語を拾う・手続き語を落とす、までここで行う |
-| `miyako-trends-run.ts` | miyako「直近の傾向」の本処理。cron（毎月1日）と手動実行APIの両方から呼ぶ。会期を古い順に1段ずつ進め、バズ度（`scoreTerms`）を計算する。設計の理由は冒頭コメント |
 | `mlbstats.ts` | MLB Stats API呼び出し |
 | `mlb-dev.ts` | MLBローカル開発用スタブ |
 | `encrypt.ts` | 各ツールの本文・OAuthトークンの暗号化（AES-GCM） |

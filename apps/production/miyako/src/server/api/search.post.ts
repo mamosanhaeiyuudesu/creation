@@ -1,6 +1,6 @@
-import { callOpenAi, getOpenAiKey, extractText, wrapApiError } from '../../utils/openai'
-import { getAppDb } from '../../utils/auth'
-import fileIds from '../../data/miyako-file-ids.json'
+import { callOpenAi, getOpenAiKey, extractText, wrapApiError } from '../utils/openai'
+import { getDb } from '../utils/db'
+import fileIds from '../data/miyako-file-ids.json'
 
 // "令和3年 第9回 定例会 2021-12-07〜2021-12-21" → "令和3年第9回定例会"
 function normalizeKey(session: string): string {
@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
   const keys = rawSessions.map(normalizeKey)
   const known = new Set(keys.filter(k => (fileIds as Record<string, string>)[k]))
   const unknown = keys.filter(k => !known.has(k))
-  const db = getAppDb(event)
+  const db = getDb(event)
   if (unknown.length && db) {
     try {
       const res = await db

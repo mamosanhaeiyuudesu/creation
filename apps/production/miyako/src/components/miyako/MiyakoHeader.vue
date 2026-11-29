@@ -5,22 +5,15 @@ const props = defineProps<{
   activePage: MiyakoPage
 }>()
 
-const route = useRoute()
-const base = computed(() => {
-  if (route.path.startsWith('/miyako_gijiroku')) return '/miyako_gijiroku'
-  if (route.path.startsWith('/miyako')) return '/miyako'
-  return '/miyako'
-})
-
 // 全体像（ネットワーク図）はスマホでは開けない（network.vue が直近の傾向へ飛ばす）のでスマホのタブには出さない。
 // 1279px以下ではタブを詰めて短い表記（mobileLabel）にする（5タブのとき、1024pxでも右端がはみ出した）。
 // 「年で見る」「議員で見る」はナビから外している（ページ自体は残っていて、URLを直接開けば見られる）
 const tabs = computed(() => [
-  { page: 'trend' as const, label: '直近の傾向', mobileLabel: '直近の傾向', to: base.value },
-  { page: 'network' as const, label: '全体像を見る', mobileLabel: '', to: `${base.value}/network` },
-  { page: 'keyword' as const, label: '検索して見る', mobileLabel: '検索して見る', to: `${base.value}/keyword` },
-  // { page: 'session' as const, label: '年で見る', mobileLabel: '年で見る', to: `${base.value}/yearly` },
-  // { page: 'member' as const, label: '議員で見る', mobileLabel: '議員で見る', to: `${base.value}/member` },
+  { page: 'trend' as const, label: '直近の傾向', mobileLabel: '直近の傾向', to: '/' },
+  { page: 'network' as const, label: '全体像を見る', mobileLabel: '', to: '/network' },
+  { page: 'keyword' as const, label: '検索して見る', mobileLabel: '検索して見る', to: '/keyword' },
+  // { page: 'session' as const, label: '年で見る', mobileLabel: '年で見る', to: '/yearly' },
+  // { page: 'member' as const, label: '議員で見る', mobileLabel: '議員で見る', to: '/member' },
 ])
 const mobileTabs = computed(() => tabs.value.filter(t => t.mobileLabel))
 const isActive = (page: MiyakoPage) => props.activePage === page
@@ -31,7 +24,7 @@ const isActive = (page: MiyakoPage) => props.activePage === page
     <div class="max-w-[1600px] mx-auto px-3 md:px-4">
       <div class="flex items-center gap-3 min-h-[56px]">
         <!-- ロゴ（キキガキ本番版と同じ、青い角丸のマーク＋青い文字） -->
-        <NuxtLink :to="base" class="miyako-logo">
+        <NuxtLink to="/" class="miyako-logo">
           <span class="miyako-logo-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M4 20h16" /><path d="M7 20v-7M12 20V8M17 20v-4" /><path d="M4 9l8-5 8 5" /></svg>
           </span>

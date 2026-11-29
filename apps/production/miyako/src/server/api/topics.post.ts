@@ -1,4 +1,4 @@
-import { callOpenAi, getOpenAiKey, extractText, wrapApiError } from '../../utils/openai'
+import { callOpenAi, getOpenAiKey, extractText, wrapApiError } from '../utils/openai'
 
 export default defineEventHandler(async (event) => {
   const { word, count = 3 } = await readBody<{ word: string; count?: number; model?: string }>(event)

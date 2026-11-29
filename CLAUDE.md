@@ -27,7 +27,8 @@ apps/
 ├── genogram/       # ジェノグラム作成ツール（Cloudflare Workers。AIテキスト解釈の1APIルートのみ持つ）
 └── production/     # 一般ユーザー向けの本番サービス（専用D1・専用ドメイン）
     ├── kikigaki/   # キキガキ本番版（Firebase Auth + Stripe + D1。Cloudflare Workers）
-    └── manabi/     # まなび本番版（ログイン・課金なし。専用D1。Cloudflare Workers）
+    ├── manabi/     # まなび本番版（ログイン・課金なし。専用D1。Cloudflare Workers）
+    └── miyako/     # 宮古島市議会の議事録分析（ログイン・課金なし。専用D1。Cloudflare Workers）
 ```
 
 `apps/production/` 配下も yarn workspaces の対象（ルート `package.json` の `workspaces` に
@@ -39,11 +40,13 @@ apps/
 
 ## どのディレクトリで作業するか
 
-`apps/ai-tools/` → キーワード: **miyako・whisper・hagemashi・task・kouba・deepheart・mlb・kaki・momo・ippon・guesthouse・life-analyzer・kiroku・keiko・palette（FLUX LoRA 画像生成）・旧キキガキ（ai-tools の `/kikigaki` と明示されたときだけ）・news・farm-manager・farm-simulator（収穫・出荷の見通し）・nikki・ai-manager（AI管理）・ai-tools 全般**
+`apps/ai-tools/` → キーワード: **whisper・hagemashi・task・kouba・deepheart・mlb・kaki・momo・ippon・guesthouse・life-analyzer・kiroku・keiko・palette（FLUX LoRA 画像生成）・旧キキガキ（ai-tools の `/kikigaki` と明示されたときだけ）・news・farm-manager・farm-simulator（収穫・出荷の見通し）・nikki・ai-manager（AI管理）・ai-tools 全般**
 
 各ホームページ → 下表のキーワードのディレクトリ
 
 `apps/production/manabi/` → キーワード: **まなび・manabi・manabi.insightlens.jp・学びドリル・osarai**（ai-tools の `/manabi` は撤去済み）
+
+`apps/production/miyako/` → キーワード: **miyako・宮古議事録・議事録分析・miyako.insightlens.jp**（ai-tools の `/miyako` は撤去済み）
 
 `apps/production/kikigaki/` → キーワード: **キキガキ・kikigaki・キキガキ本番版・kikigaki.insightlens.jp・課金・Stripe・ログイン(Firebase)**
 
@@ -78,6 +81,7 @@ apps/
 |---|---|---|
 | kikigaki（本番） | 3009 | キキガキ本番版（`apps/production/kikigaki`）。会議の文章（テキスト）→議事録→PDF（音声の文字起こしは2026-10-13にやめた）。Firebase Auth（Google／メールのリンク）＋ Stripe の月額1プラン。**当面はモニター期間として無料で提供**（`src/config/service.ts` の `monitorMode`、環境変数 `NUXT_PUBLIC_MONITOR_MODE=false` で有料化）。詳細は `apps/production/kikigaki/README.md` |
 | manabi | 3010 | まなび本番版（`apps/production/manabi`）。テーマ→AIが4択問題→URL共有。ログイン・課金なし。詳細は `apps/production/manabi/README.md` |
+| miyako | 3020 | 宮古島市議会の議事録分析（`apps/production/miyako`）。直近の傾向・全体像・キーワード検索。月1回の cron で新しい会議録を取り込む。詳細は `apps/production/miyako/README.md` |
 
 **shimano-papa の派生3LP（jibun / sofubo / otto）の注意点**: 料金・お試し・事業者情報は `src/config/site.ts` が shimano-papa 本体と同じ値のコピー。
 料金などを変えるときは**本体＋3LPの4か所**をそろえる。規約・プライバシー・特商法は本体（shimano-papa.insightlens.jp）へリンクしていて、3LPにはページを持たない。
@@ -100,6 +104,7 @@ yarn build:tools      # ai-tools をビルド（Cloudflare Workers向け）
 yarn build:<name>     # 個別のホームページをビルド（静的生成）
 yarn build:kikigaki   # キキガキ本番版をビルド（Cloudflare Workers向け）
 yarn dev:manabi       # まなび本番版を起動（:3010）／ yarn build:manabi でビルド
+yarn dev:miyako       # 宮古議事録を起動（:3020）／ yarn build:miyako でビルド
 ```
 
 ### URLを共有したときのサムネイル（OGP画像）
@@ -111,13 +116,13 @@ ai-tools の各ツールと、genogram・kaito・sakubun・shimano-papa（派生
 
 - **ai-tools はページごとに useHead を書かない**。`src/utils/og-pages.ts` の対応表（パスの前方一致）を
   `src/server/plugins/og-meta.ts` が HTML の head に差し込む。新しいツールを足したら、対応表と targets.json の両方に1件足す。
-  ページ側で og:image を出しているもの（miyako・japanese-mlb-player）はプラグインが二重に入れない。
+  ページ側で og:image を出しているもの（japanese-mlb-player）はプラグインが二重に入れない。
 - **ルール: ホームページ（LP）を新しく作るときは、必ずURL共有時のサムネイル（OGP画像）を入れる**。
   `scripts/og/targets.json` に1件足して `node scripts/og/build.mjs <id>` で `src/public/og.jpg` を作り、
   `pages/index.vue` の useHead に `og:image`（絶対URL）・`og:image:width/height`・`twitter:card: summary_large_image` を書く。
   書き方は shimano-papa-self / kikigaki-promotion の `pages/index.vue` が見本。
 - 各ホームページは `pages/index.vue` の useHead に og:image を**絶対URL**で書く（相対URLだとSNSが読めない。hareruya が以前そうなっていた）。
-- prototyper・data-vis・kaito2・hareruya・キキガキ・まなびは、それぞれ自前の画像を使っている（このスクリプトの対象外）。
+- prototyper・data-vis・kaito2・hareruya・キキガキ・まなび・宮古議事録は、それぞれ自前の画像を使っている（このスクリプトの対象外）。
 
 ### AI のプロンプトを変えたら AI管理も更新する
 

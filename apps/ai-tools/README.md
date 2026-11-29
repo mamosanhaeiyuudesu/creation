@@ -1,7 +1,7 @@
 # ai-tools
 
 身内向けの AI ツール群をまとめた Nuxt 4 アプリ（Nitro `cloudflare_module` プリセットで Cloudflare Workers に載せる）。
-whisper・hagemashi・kouba・nikki・kikigaki・news・farm-news・miyako・fitbit・kaki・momo・farm-manager・keiko・guesthouse・ゲームなど。
+whisper・hagemashi・kouba・nikki・kikigaki・news・farm-news・fitbit・kaki・momo・farm-manager・keiko・guesthouse・ゲームなど。
 
 ページごとの仕様・設計判断・セットアップ手順は [CLAUDE.md](./CLAUDE.md) にまとめてある（こちらが正）。
 ホーム画面のツール一覧は `src/utils/tools.ts`。
@@ -29,7 +29,7 @@ yarn build:tools    # 本番ビルド（Cloudflare Workers向け）
 wrangler secret put NUXT_ANTHROPIC_API_KEY
 ```
 
-AI は OpenAI（whisper 文字起こし・miyako など、`server/utils/openai.ts`）と
+AI は OpenAI（whisper 文字起こしなど、`server/utils/openai.ts`）と
 Claude（`server/utils/anthropic.ts`。既定 `claude-sonnet-5-5`、news / farm-news の要約は `claude-haiku-5-5`）を使い分けている。
 
 ## デプロイ

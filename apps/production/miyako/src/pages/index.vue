@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ ssr: false, layout: 'miyako' })
+definePageMeta({ ssr: false })
 
 useHead({ title: import.meta.dev ? '宮古議事録 (dev)' : '宮古議事録' })
 
@@ -74,7 +74,7 @@ async function load() {
   loading.value = true
   loadError.value = ''
   try {
-    state.value = await $fetch<MiyakoTrendState>('/api/miyako/trends', {
+    state.value = await $fetch<MiyakoTrendState>('/api/trends', {
       query: sessionKey.value ? { session: sessionKey.value } : {},
     })
   } catch {
@@ -137,7 +137,7 @@ async function fetchAi(word: string) {
 
   aiLoading.value = true
   try {
-    const data = await $fetch<{ topics: AiTopic[] }>('/api/miyako/search', {
+    const data = await $fetch<{ topics: AiTopic[] }>('/api/search', {
       method: 'POST',
       body: { session: c.key, word, maxChars: 800 },
     })
@@ -154,7 +154,7 @@ onMounted(async () => {
   document.addEventListener('click', () => { showHint.value = false })
   // 以前のトップ（全体像）を共有したURL（?cat= / ?node=）は全体像のページへ送る
   if (route.query.cat || route.query.node) {
-    router.replace({ path: '/miyako/network', query: route.query })
+    router.replace({ path: '/network', query: route.query })
     return
   }
   const mq = window.matchMedia('(max-width: 767px)')

@@ -5091,7 +5091,6 @@ __metadata:
     "@types/marked": "npm:^6.0.0"
     "@types/three": "npm:^0.186.0"
     "@vite-pwa/nuxt": "npm:^1.1.1"
-    cytoscape: "npm:^3.34.0"
     echarts: "npm:^6"
     html2canvas: "npm:^1.4.1"
     jspdf: "npm:^4.2.1"
@@ -9604,6 +9603,20 @@ __metadata:
   checksum: 10c0/5aad75ab0090b8266069c9aabe582c021ae53eb33c6c691054a13a45db3b4f91a7fb1bd79151e6b4e9e9a86727b522527c0a06ec7d45206b745d54cd3097bcec
   languageName: node
   linkType: hard
+
+"miyako@workspace:apps/production/miyako":
+  version: 0.0.0-use.local
+  resolution: "miyako@workspace:apps/production/miyako"
+  dependencies:
+    "@nuxtjs/tailwindcss": "npm:^6.14.0"
+    cytoscape: "npm:^3.34.0"
+    echarts: "npm:^6"
+    nuxt: "npm:^4.5.2"
+    typescript: "npm:~5.9"
+    vue-tsc: "npm:^3.3.11"
+    wrangler: "npm:^4.75.0"
+  languageName: unknown
+  linkType: soft
 
 "mlly@npm:^1.7.4, mlly@npm:^1.8.0":
   version: 1.8.0

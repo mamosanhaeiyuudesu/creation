@@ -2,7 +2,7 @@ import { findOgPage } from '~/utils/og-pages'
 
 // URLを共有したときのサムネイル（OGP）を、HTMLを返す直前に head へ差し込む。
 // ページごとに useHead を書かずに済むようにし、ssr: false のページでも確実にHTMLに載せるためサーバー側で行う。
-// すでにページ側で og:image を出しているもの（miyako・japanese-mlb-player）は二重にしない。
+// すでにページ側で og:image を出しているもの（japanese-mlb-player）は二重にしない。
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

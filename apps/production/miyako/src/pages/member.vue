@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ ssr: false, layout: 'miyako', alias: ['/miyako/member'] })
+definePageMeta({ ssr: false })
 
 useHead({ title: import.meta.dev ? '宮古議事録 (dev)' : '宮古議事録' })
 
@@ -195,7 +195,7 @@ async function fetchMemberSummary(word: string) {
 
   aiLoading.value = true
   try {
-    const data = await $fetch<{ topics: AiTopic[] }>('/api/miyako/member-summary', {
+    const data = await $fetch<{ topics: AiTopic[] }>('/api/member-summary', {
       method: 'POST',
       body: { speakerName, word, maxChars: maxChars.value },
     })

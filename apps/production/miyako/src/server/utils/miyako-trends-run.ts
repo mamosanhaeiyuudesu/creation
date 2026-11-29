@@ -18,7 +18,7 @@
  *
  * 古い会期から順に処理する。先に本文を入れた会期が、後の会期の「過去3年」の比較対象になるため。
  * 公開は閉会から2〜3か月後なので、月1回の cron で見つかる新しい会期は多くても定例会1つと臨時会1つ。
- * 初回（令和8年の4会期が未取り込み）や失敗後のやり直しは手動実行API（/api/miyako/trends/run）で進める。
+ * 初回（令和8年の4会期が未取り込み）や失敗後のやり直しは手動実行API（/api/trends/run）で進める。
  */
 import {
   MIYAKO_ANALYZE_FROM,
@@ -50,7 +50,7 @@ import type { MiyakoTrendRunResult, MiyakoTrendTerm } from '~/types/miyako-trend
 
 /** cron でも API でも、Cloudflare の env をそのまま渡してもらう。 */
 export interface MiyakoTrendEnv {
-  WHISPER_DB?: any
+  MIYAKO_DB?: any
   NUXT_OPENAI_API_KEY?: string
   NUXT_MIYAKO_VECTOR_STORE_ID?: string
 }
@@ -87,10 +87,10 @@ export async function runMiyakoTrends(
   env: MiyakoTrendEnv,
   opts: { trigger: 'cron' | 'manual'; reanalyze?: string }
 ): Promise<MiyakoTrendRunResult> {
-  const db = env.WHISPER_DB
+  const db = env.MIYAKO_DB
   const apiKey = env.NUXT_OPENAI_API_KEY
   const vsId = env.NUXT_MIYAKO_VECTOR_STORE_ID
-  if (!db) throw new Error('WHISPER_DB バインディングが見つかりません')
+  if (!db) throw new Error('MIYAKO_DB バインディングが見つかりません')
   if (!apiKey) throw new Error('NUXT_OPENAI_API_KEY が設定されていません')
   if (!vsId?.startsWith('vs_')) throw new Error('NUXT_MIYAKO_VECTOR_STORE_ID が Vector Store のID（vs_...）ではありません')
 

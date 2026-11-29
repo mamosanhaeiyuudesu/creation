@@ -33,7 +33,7 @@ async function submit() {
   sending.value = true
   error.value = ''
   try {
-    await $fetch('/api/miyako/feedback', {
+    await $fetch('/api/feedback', {
       method: 'POST',
       body: { service: props.service, message, page: route.path, website: honey.value },
     })

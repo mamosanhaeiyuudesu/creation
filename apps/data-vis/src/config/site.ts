@@ -9,7 +9,7 @@ export const site = {
     'https://docs.google.com/forms/d/e/1FAIpQLSd_h56W-9kJJRto5rqojYJ9HdDta9hLtcQ4Kk_sUeNL6cCTUQ/viewform?usp=dialog',
   prototyperUrl: 'https://prototyper.insightlens.jp',
   dsInsightUrl: 'https://ds.yahoo.co.jp/service/insight/basic.html',
-  miyakoUrl: 'https://prototype.insightlens.jp/miyako',
+  miyakoUrl: 'https://miyako.insightlens.jp',
   /** 料金の目安。miyako の規模（PDF 160本超・5画面）での参考価格 */
   price: {
     standard: '30',

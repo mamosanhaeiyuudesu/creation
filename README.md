@@ -7,7 +7,7 @@ Claude Code 向けの詳細ガイダンスは [CLAUDE.md](CLAUDE.md)、ai-tools 
 
 | ディレクトリ | 内容 | dev ポート | 出力 / デプロイ先 |
 |---|---|---|---|
-| `apps/ai-tools` | 身内向け AI ツール群（miyako・whisper・hagemashi・task・kaki・momo・nikki など）。Nitro サーバー＋D1 | 3000 | Cloudflare Workers |
+| `apps/ai-tools` | 身内向け AI ツール群（whisper・hagemashi・task・kaki・momo・nikki など）。Nitro サーバー＋D1 | 3000 | Cloudflare Workers |
 | `apps/homepages` | 各ホームページへのリンク一覧（ローカル開発用ポータル） | 3001 | 静的生成 |
 | `apps/prototyper` | ヒアリング × 高速プロトタイピングの相談窓口 | 3002 | 静的生成 → Pages |
 | `apps/shugorin` | カウンセリング & 感情フォーカス・セラピー | 3003 | 静的生成 → Workers |
@@ -19,6 +19,7 @@ Claude Code 向けの詳細ガイダンスは [CLAUDE.md](CLAUDE.md)、ai-tools 
 | `apps/shimano-papa` | 人生のインタビュー（自伝本づくり）のLP（shimano-papa.insightlens.jp） | 3012 | Cloudflare Workers |
 | `apps/production/kikigaki` | キキガキ本番版（Firebase Auth + Stripe + D1）。詳細は [README](apps/production/kikigaki/README.md) | 3009 | Cloudflare Workers |
 | `apps/production/manabi` | まなび本番版（ログイン・課金なし。専用D1）。詳細は [README](apps/production/manabi/README.md) | 3010 | Cloudflare Workers |
+| `apps/production/miyako` | 宮古島市議会の議事録分析（ログイン・課金なし。専用D1）。詳細は [README](apps/production/miyako/README.md) | 3020 | Cloudflare Workers |
 
 > 「キキガキ」は2つある。身内向けは `apps/ai-tools` の `/kikigaki`、一般ユーザー向けは `apps/production/kikigaki`。
 
@@ -63,7 +64,7 @@ yarn dev:<name>       # 個別に起動
 
 AI を使うアプリ（ai-tools・sakubun・genogram・kikigaki・manabi）は各ディレクトリに `.env` が必要。
 キーの一覧は [apps/ai-tools/CLAUDE.md](apps/ai-tools/CLAUDE.md)（ai-tools）、
-`apps/production/kikigaki/.env.example`（キキガキ）・`apps/production/manabi/.env.example`（まなび）を参照。
+`apps/production/kikigaki/.env.example`（キキガキ）・`apps/production/manabi/.env.example`（まなび）・`apps/production/miyako/.env.example`（宮古議事録）を参照。
 静的なホームページ（homepages / prototyper / shugorin / kaito / hareruya）は不要。
 
 D1 はローカルでは `nuxt dev` が miniflare のものを自動で用意する。

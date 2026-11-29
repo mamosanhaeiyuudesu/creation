@@ -6,7 +6,7 @@
  * cron（Worker）側でやらないのは CPU 時間のため（1会期ぶんの本文の受け取りと整形で数ms かかり、
  * Free プランの上限10msでは1回の呼び出しで1会期がやっと）。これ以降の会期は cron が自分で入れる。
  *
- * 実行（apps/ai-tools で）:
+ * 実行（apps/production/miyako で）:
  *   node scripts/miyako-trends-backfill.mjs --remote     # 本番の D1（取り込み中の数秒は D1 が応答しなくなる）
  *   node scripts/miyako-trends-backfill.mjs --local      # wrangler dev 用のローカル D1
  *   node scripts/miyako-trends-backfill.mjs --dry-run    # SQL ファイルを書き出すだけ
@@ -72,7 +72,7 @@ const sessions = Object.keys(features)
 
 console.log(`${since} 以降の定例会 ${sessions.length}件の本文を取り出します`)
 
-const lines = [readFileSync(resolve(root, 'src/server/db/068_miyako_trends.sql'), 'utf-8')]
+const lines = [readFileSync(resolve(root, 'src/server/db/001_init.sql'), 'utf-8')]
 for (const s of sessions) {
   const res = await fetch(`https://api.openai.com/v1/vector_stores/${VS_ID}/files/${s.fileId}/content`, {
     headers: { Authorization: `Bearer ${API_KEY}` },
@@ -104,7 +104,7 @@ writeFileSync(file, lines.join('\n') + '\n')
 console.log(`SQL を書き出しました: ${file}`)
 if (dryRun) process.exit(0)
 
-const r = spawnSync('npx', ['wrangler', 'd1', 'execute', 'whisper-db', target, '--yes', '--file', file], {
+const r = spawnSync('npx', ['wrangler', 'd1', 'execute', 'miyako-db', target, '--yes', '--file', file], {
   cwd: root,
   stdio: 'inherit',
 })

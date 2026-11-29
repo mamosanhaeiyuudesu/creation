@@ -1,6 +1,6 @@
 -- miyako「直近の傾向」（最新の定例会でよく議論された言葉＝バズ語のワードクラウド）
--- WHISPER_DB に相乗り。公開ページなので user_id ではスコープしない。
--- 適用: wrangler d1 execute whisper-db --remote --file src/server/db/068_miyako_trends.sql
+-- 専用の D1（miyako-db。2026-11-30 まで ai-tools の whisper-db に相乗りしていた）。公開ページなので user_id は持たない。
+-- 適用: wrangler d1 execute miyako-db --remote --file src/server/db/001_init.sql
 -- 処理の流れは src/server/utils/miyako-trends-run.ts の冒頭コメント参照。
 
 -- 市の「会議録PDFファイル」ページに載っている会期。取り込み状況を status で持つ。

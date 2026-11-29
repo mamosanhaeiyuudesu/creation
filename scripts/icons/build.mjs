@@ -26,7 +26,6 @@ const items = [
   ['farm-log', '🌿', '#3f9b6e', '#256b4a'],
   ['kaki', '🌳', '#e08a2e', '#b0631a'],
   ['kikigaki', '🗒️', '#2f6f5e', '#1f4d41'],
-  ['miyako', '🏝️', '#00a3af', '#00747d'],
   ['ai-manager', '🧭', '#1d6fd6', '#134c9c'],
 ]
 

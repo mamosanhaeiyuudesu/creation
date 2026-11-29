@@ -1,8 +1,8 @@
 <script setup lang="ts">
 interface AiTopic {
   title: string
-  body?: string // 文章でまとめた形（/api/miyako/search）
-  conclusion?: string // 結論＋流れの形（/api/miyako/member-summary）
+  body?: string // 文章でまとめた形（/api/search）
+  conclusion?: string // 結論＋流れの形（/api/member-summary）
   flow?: string[]
 }
 

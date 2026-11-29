@@ -5,7 +5,7 @@ pairs.json の単語は UniDic の語彙素の表記（城辺→グスクベ、�
 本文を fugashi + unidic-lite で語に分け、pairs.json にある語を語の切れ目から長い順に照合して数える
 （長い複合語の中の語は重ねて数えない）。AI は使わない。
 
-実行（apps/ai-tools で。本文は1会期1ファイルの .txt を置いたフォルダ。対象は miyako-features.json の162会期＝
+実行（apps/production/miyako で。本文は1会期1ファイルの .txt を置いたフォルダ。対象は miyako-features.json の162会期＝
 pairs.json と同じ期間。本文は Vector Store の GET /vector_stores/{id}/files/{file_id}/content で取り出せる。
 file_id は src/server/data/miyako-file-ids.json）:
   pip install fugashi unidic-lite

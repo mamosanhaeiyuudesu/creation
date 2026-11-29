@@ -1,6 +1,6 @@
 /**
  * Nitro server task — 2026-09-18 まで Cloudflare Cron Trigger（毎日 UTC 7:00）から自動実行されていた。
- * いまは cron 未登録（Free プランの cron 枠5個を miyako-trends に回したため）で、どこからも呼ばれない。
+ * いまは cron 未登録（Free プランの cron 枠5個を他のタスクに回したため）で、どこからも呼ばれない。
  * 再開するときは wrangler.toml の [triggers] と nuxt.config.ts の nitro.scheduledTasks の両方に戻すこと。
  */
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ ssr: false, layout: 'miyako', alias: ['/miyako/keyword'] })
+definePageMeta({ ssr: false })
 
 useHead({ title: import.meta.dev ? '宮古議事録 (dev)' : '宮古議事録' })
 
@@ -97,7 +97,7 @@ async function search(word?: string) {
 
   loading.value = true
   try {
-    const data = await $fetch<{ phases: AiPhase[] }>('/api/miyako/keyword', {
+    const data = await $fetch<{ phases: AiPhase[] }>('/api/keyword', {
       method: 'POST',
       body: { word: q },
     })
