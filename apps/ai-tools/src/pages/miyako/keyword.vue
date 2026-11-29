@@ -9,6 +9,8 @@ const MAX_HISTORY = 5
 
 // 検索欄の下に出すおすすめ。全体像の分類ごとに、宮古島ならではの話題を2つ。
 // 会議録（2023年以降の定例会の本文）で繰り返し出てくることを確かめて選んでいる
+// おすすめのキーワード（いまは非表示。戻すときはテンプレート側のコメントアウトも外す）
+/*
 const SUGGESTIONS = [
   { category: '健康・福祉', words: ['宮古病院', '南静園'] },
   { category: '子育て・教育', words: ['結の橋学園', '学校統廃合'] },
@@ -21,6 +23,7 @@ const SUGGESTIONS = [
   { category: '基地・安保', words: ['陸上自衛隊', '弾薬庫'] },
   { category: '行政・財政', words: ['ふるさと納税', '総合庁舎'] },
 ]
+*/
 
 interface AiPhase {
   era: string
@@ -156,7 +159,7 @@ onMounted(() => {
         >検索</button>
       </div>
 
-      <!-- おすすめのキーワード -->
+      <!-- おすすめのキーワード（非表示）
       <div class="suggest-grid">
         <div v-for="g in SUGGESTIONS" :key="g.category" class="suggest-group">
           <span class="suggest-label">{{ g.category }}</span>
@@ -173,6 +176,7 @@ onMounted(() => {
           </div>
         </div>
       </div>
+      -->
 
       <!-- 最近の検索 -->
       <div v-if="recentSearches.length" class="flex items-center gap-2 justify-center flex-wrap mb-6">
