@@ -283,6 +283,82 @@
    }
   ]
  },
+ "0e9a13b53a02b1c651ade43de529075903e27c0b": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/kikigaki/src/server/utils/minutes-ai.ts",
+  "calls": [
+   {
+    "name": "structureTranscript",
+    "feature": "文字起こしを議事録の構造に変換",
+    "provider": "anthropic",
+    "kind": "text",
+    "line": 390,
+    "via": "callClaudeText",
+    "model": {
+     "literal": null,
+     "ref": "DEFAULT_MODEL"
+    },
+    "options": [
+     {
+      "key": "maxTokens",
+      "value": "MAX_TOKENS"
+     }
+    ],
+    "system": [
+     {
+      "ref": "buildSystemPrompt",
+      "startLine": null,
+      "endLine": null
+     }
+    ],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 389,
+      "endLine": 389
+     },
+     {
+      "ref": null,
+      "startLine": 392,
+      "endLine": 392
+     }
+    ]
+   },
+   {
+    "name": "reviseMinutes",
+    "feature": "指示に沿って議事録を書き換える",
+    "provider": "anthropic",
+    "kind": "text",
+    "line": 413,
+    "via": "callClaudeText",
+    "model": {
+     "literal": null,
+     "ref": "DEFAULT_MODEL"
+    },
+    "options": [
+     {
+      "key": "maxTokens",
+      "value": "MAX_TOKENS"
+     }
+    ],
+    "system": [
+     {
+      "ref": "buildReviseSystemPrompt",
+      "startLine": null,
+      "endLine": null
+     }
+    ],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 418,
+      "endLine": 418
+     }
+    ]
+   }
+  ]
+ },
  "0fb51f339f695a8296bc51e5ff37033c3e896b6d": {
   "version": 1,
   "model": "claude-sonnet-5-5",
@@ -1196,6 +1272,39 @@
    }
   ]
  },
+ "39448d690c379d2cb032fea907f3c4fee11fedd6": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/miyako/src/server/api/member-summary.post.ts",
+  "calls": [
+   {
+    "name": "handler",
+    "feature": "議員の発言をファイル検索で要約",
+    "provider": "openai",
+    "kind": "text",
+    "line": 18,
+    "via": "callOpenAi",
+    "model": {
+     "literal": "gpt-4.1-mini",
+     "ref": null
+    },
+    "options": [
+     {
+      "key": "tools",
+      "value": "[{ type: 'file_search', vector_store_ids: [miyakoVectorStoreId] }]"
+     }
+    ],
+    "system": [],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 20,
+      "endLine": 30
+     }
+    ]
+   }
+  ]
+ },
  "3a0b0cc1cc1507b5db4f8e080a97715c0b5d8903": {
   "version": 1,
   "model": "claude-sonnet-5-5",
@@ -1586,6 +1695,12 @@
     ]
    }
   ]
+ },
+ "52ec828b0506b0a66d18f4ee2382d8db80f09057": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/miyako/src/server/utils/openai.ts",
+  "calls": []
  },
  "5310a868aaa7c41ac5083eb33cb535940c405d48": {
   "version": 1,
@@ -2271,6 +2386,82 @@
       "ref": null,
       "startLine": 55,
       "endLine": 59
+     }
+    ]
+   }
+  ]
+ },
+ "5facaec00efedeca59b358450e20cd2605ec9f91": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/ai-tools/src/server/utils/nikki-ai.ts",
+  "calls": [
+   {
+    "name": "extractNikkiTopics",
+    "feature": "日記テキストから重要トピックを抽出",
+    "provider": "anthropic",
+    "kind": "text",
+    "line": 71,
+    "via": "callClaudeText",
+    "model": {
+     "literal": null,
+     "ref": "MODEL"
+    },
+    "options": [
+     {
+      "key": "maxTokens",
+      "value": "MAX_TOKENS"
+     }
+    ],
+    "system": [
+     {
+      "ref": "buildSystemPrompt",
+      "startLine": null,
+      "endLine": null
+     }
+    ],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 73,
+      "endLine": 73
+     }
+    ]
+   },
+   {
+    "name": "generateNikkiReview",
+    "feature": "直近の日記から3観点の振り返りを生成",
+    "provider": "anthropic",
+    "kind": "text",
+    "line": 150,
+    "via": "callClaudeText",
+    "model": {
+     "literal": null,
+     "ref": "MODEL"
+    },
+    "options": [
+     {
+      "key": "maxTokens",
+      "value": "2000"
+     }
+    ],
+    "system": [
+     {
+      "ref": "DEFAULT_REVIEW_PROMPT",
+      "startLine": null,
+      "endLine": null
+     },
+     {
+      "ref": "REVIEW_OUTPUT_RULE",
+      "startLine": null,
+      "endLine": null
+     }
+    ],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 152,
+      "endLine": 152
      }
     ]
    }
@@ -3220,6 +3411,39 @@
    "speed": "standard"
   },
   "calls": []
+ },
+ "788ee1f4f86b055d88fc3b9c6c0cd97455ebda73": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/miyako/src/server/api/search.post.ts",
+  "calls": [
+   {
+    "name": "handler",
+    "feature": "議事録をファイル検索し議論を要約",
+    "provider": "openai",
+    "kind": "text",
+    "line": 68,
+    "via": "callOpenAi",
+    "model": {
+     "literal": "gpt-4.1-mini",
+     "ref": null
+    },
+    "options": [
+     {
+      "key": "tools",
+      "value": "[{ type: 'file_search', vector_store_ids: [miyakoVectorStoreId], filters: sessionFilter }]"
+     }
+    ],
+    "system": [],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 70,
+      "endLine": 85
+     }
+    ]
+   }
+  ]
  },
  "79290b9d5b249b787b5c96236f9feac919e41692": {
   "version": 1,
@@ -4376,6 +4600,12 @@
    }
   ]
  },
+ "b77b755da37cb43b6e0c41a1348d713da3e9ee08": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/kikigaki/src/server/utils/usage.ts",
+  "calls": []
+ },
  "bd7fe926eda7370da991fe87a90ee81d94b1a66c": {
   "version": 1,
   "model": "claude-sonnet-5-5",
@@ -4804,6 +5034,87 @@
       "ref": null,
       "startLine": 20,
       "endLine": 30
+     }
+    ]
+   }
+  ]
+ },
+ "ce2f564fecf0f4ac8350e5501125b52361c6b492": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/ai-tools/src/server/utils/nikki-ai.ts",
+  "calls": [
+   {
+    "name": "extractNikkiTopics",
+    "feature": "日記テキストから重要トピックを抽出",
+    "provider": "anthropic",
+    "kind": "text",
+    "line": 71,
+    "via": "callClaudeText",
+    "model": {
+     "literal": null,
+     "ref": "MODEL"
+    },
+    "options": [
+     {
+      "key": "maxTokens",
+      "value": "MAX_TOKENS"
+     }
+    ],
+    "system": [
+     {
+      "ref": "buildSystemPrompt",
+      "startLine": null,
+      "endLine": null
+     }
+    ],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 73,
+      "endLine": 73
+     }
+    ]
+   },
+   {
+    "name": "generateNikkiReview",
+    "feature": "直近の日記から3観点の振り返りを生成",
+    "provider": "anthropic",
+    "kind": "text",
+    "line": 174,
+    "via": "callClaudeText",
+    "model": {
+     "literal": null,
+     "ref": "MODEL"
+    },
+    "options": [
+     {
+      "key": "maxTokens",
+      "value": "2000"
+     }
+    ],
+    "system": [
+     {
+      "ref": "DEFAULT_REVIEW_PROMPT",
+      "startLine": null,
+      "endLine": null
+     },
+     {
+      "ref": "TREND_REVIEW_PROMPT",
+      "startLine": null,
+      "endLine": null
+     },
+     {
+      "ref": "REVIEW_OUTPUT_RULE",
+      "startLine": null,
+      "endLine": null
+     }
+    ],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 176,
+      "endLine": 176
      }
     ]
    }
@@ -5416,6 +5727,39 @@
    }
   ]
  },
+ "d6c79dd7757279e3d6d85aa83a189c3acb47cdbe": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/ai-tools/src/server/api/miyako/search.post.ts",
+  "calls": [
+   {
+    "name": "handler",
+    "feature": "議事録をファイル検索し議論を要約",
+    "provider": "openai",
+    "kind": "text",
+    "line": 68,
+    "via": "callOpenAi",
+    "model": {
+     "literal": "gpt-4.1-mini",
+     "ref": null
+    },
+    "options": [
+     {
+      "key": "tools",
+      "value": "[{ type: 'file_search', vector_store_ids: [miyakoVectorStoreId], filters: sessionFilter }]"
+     }
+    ],
+    "system": [],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 70,
+      "endLine": 85
+     }
+    ]
+   }
+  ]
+ },
  "dd4b504a2b974e7c48d6a99285108ffc17ba09b1": {
   "version": 1,
   "model": "claude-sonnet-5-5",
@@ -5723,6 +6067,44 @@
    }
   ]
  },
+ "ea9815cb0371c9bd8d9afe27ddfd5d23c56fe607": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/miyako/src/server/api/keyword.post.ts",
+  "calls": [
+   {
+    "name": "handler",
+    "feature": "宮古島市議会の議事録からテーマの議論の変遷を解説",
+    "provider": "openai",
+    "kind": "text",
+    "line": 50,
+    "via": "callOpenAi",
+    "model": {
+     "literal": "gpt-4.1-mini",
+     "ref": null
+    },
+    "options": [
+     {
+      "key": "tools",
+      "value": "[{ type: 'file_search', vector_store_ids: [miyakoVectorStoreId] }]"
+     }
+    ],
+    "system": [],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 20,
+      "endLine": 33
+     },
+     {
+      "ref": null,
+      "startLine": 34,
+      "endLine": 47
+     }
+    ]
+   }
+  ]
+ },
  "edfcf93abcd96c4e8c0d088e3441e38094ed345f": {
   "version": 1,
   "model": "claude-code",
@@ -5759,6 +6141,12 @@
     "user": []
    }
   ]
+ },
+ "f1bc097d244447bfbbd99e8544f51c47e8601257": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/kikigaki/src/server/utils/usage.ts",
+  "calls": []
  },
  "f58a0c04c67b6acfe2eb3b8618edaba58428259e": {
   "version": 1,
@@ -6260,6 +6648,39 @@
       "ref": null,
       "startLine": 253,
       "endLine": 255
+     }
+    ]
+   }
+  ]
+ },
+ "fe239ca9ad6257652c999ff210ee04fa2bbd7d92": {
+  "version": 1,
+  "model": "claude-code",
+  "path": "apps/production/miyako/src/server/api/topics.post.ts",
+  "calls": [
+   {
+    "name": "handler",
+    "feature": "宮古島市議会議事録のトピック検索",
+    "provider": "openai",
+    "kind": "text",
+    "line": 18,
+    "via": "callOpenAi",
+    "model": {
+     "literal": "gpt-4.1-mini",
+     "ref": null
+    },
+    "options": [
+     {
+      "key": "tools",
+      "value": "[{ type: 'file_search', vector_store_ids: [miyakoVectorStoreId] }]"
+     }
+    ],
+    "system": [],
+    "user": [
+     {
+      "ref": null,
+      "startLine": 20,
+      "endLine": 30
      }
     ]
    }

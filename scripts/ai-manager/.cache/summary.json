@@ -83,6 +83,13 @@
   "commit": "33f6f8c8438ec445d2b324febbdef79ed204d058",
   "summary": "子供向けの水準を小学3年生から小学5〜6年生に引き上げ。暗記だけで答えられる問題は避け、「なぜ」「どれが当てはまるか」を考えさせる論点を半分以上にする。"
  },
+ "1ba451907771bd5853a7748b4721444e59fd7d6c": {
+  "version": 2,
+  "model": "claude-code",
+  "site": "apps/production/kikigaki/src/server/utils/minutes-ai.ts#structureTranscript",
+  "commit": "5392afdbe8fdc6b2cf0894e1d178644623084758",
+  "summary": "会議のまとめに、A4横1枚と複数枚の2通りの分量指定を用意。複数枚のときは決定とやることを簡潔にし、話し合った内容は元の長さに応じた字数で、意見や理由、具体例まで詳しく残す指示を追加。"
+ },
  "1ca04fd30bcca30e759b4a079b3a8f3379208b47": {
   "version": 2,
   "model": "claude-code",
@@ -153,6 +160,13 @@
   "commit": "980708d6d2c98fc6ddf6358ff820d5b997c9f446",
   "summary": "thinking を disabled → between_tools に変更（Sonnet 5.5 は disabled を受け付けないため）。"
  },
+ "45a50edaeb57933b8591f27b80888bb81bef0ef4": {
+  "version": 2,
+  "model": "claude-code",
+  "site": "apps/ai-tools/src/server/utils/nikki-ai.ts#generateNikkiReview",
+  "commit": "460c87bdd1a9c6ed1f4ca8b3aabcaab2e998ed24",
+  "summary": "期間のはじめと終わりを比べて、変化したことを3つ分析する指示を追加（「前に進んだこと」の振り返りと切り替えて使う）。各200字程度で、はじめ・転機・今の流れで書き、日付は書かない。"
+ },
  "46a160e9018cb96d0c65e40dc2343654b54f7154": {
   "version": 2,
   "model": "claude-code",
@@ -208,6 +222,13 @@
   "site": "apps/production/kikigaki/src/server/utils/minutes-ai.ts#reviseMinutes",
   "commit": "491c86919eb3023624af6ed0ed9ebbb577e18e1e",
   "summary": "「AIで直す」から、概要末尾の【次の予定】を残す条件を削除（次の予定を専用の項目に戻したため）。出力形式は、まとめ方と並びの版に応じて切り替える形に整理。"
+ },
+ "5fe9dcc9f2e9ec051c506e5455571164b88a1c8c": {
+  "version": 2,
+  "model": "claude-code",
+  "site": "apps/ai-tools/src/server/utils/nikki-ai.ts#generateNikkiReview",
+  "commit": "4fa363360c49bfb28a318bc0c241a5354b79876d",
+  "summary": "振り返りの対象を「直近2週間の日記」に固定せず、指定された期間の日記に変更。"
  },
  "62e8845627bee196b248167cc0e9c39e8cafaedc": {
   "version": 2,
@@ -369,6 +390,13 @@
   "site": "apps/ai-tools/src/server/utils/osarai-ai.ts#planSet",
   "commit": "980708d6d2c98fc6ddf6358ff820d5b997c9f446",
   "summary": "thinking を disabled → between_tools に変更（Sonnet 5.5 は disabled を受け付けないため）。"
+ },
+ "af89a9e37f825ce44ca8adca4b4bcc3b645f7f2b": {
+  "version": 2,
+  "model": "claude-code",
+  "site": "apps/ai-tools/src/server/api/miyako/search.post.ts#handler",
+  "commit": "460c87bdd1a9c6ed1f4ca8b3aabcaab2e998ed24",
+  "summary": "回答の形を「結論＋議論の流れの箇条書き」から「短い見出し＋ひと続きの文章」に変更。話題は近いものをまとめて2〜4件にする指示を追加し、指定の文字数は全話題の合計の目安にした。"
  },
  "b0ba27643811a6aae898fe07bcbde9676e1ea8af": {
   "version": 2,
