@@ -1552,6 +1552,9 @@ onUnmounted(() => {
 }
 .kk-assist-titlebar .kk-assist-title {
   margin: 0;
+  /* 横に「直す前に戻す」とヒントが並んでも、見出しは縮めない（縮むと1文字ずつ縦に折り返す） */
+  flex: none;
+  white-space: nowrap;
 }
 .kk-assist-hint {
   margin-left: auto;
@@ -1560,6 +1563,12 @@ onUnmounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* スマホではキーボード操作の案内は出さない（途中で切れて読めず、使うこともない） */
+@media (max-width: 640px) {
+  .kk-assist-hint {
+    display: none;
+  }
 }
 .kk-assist-input {
   grid-area: input;
