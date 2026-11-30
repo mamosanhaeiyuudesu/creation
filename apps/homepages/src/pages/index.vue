@@ -35,6 +35,7 @@ useHead({
 const pages = [
   { url: 'http://localhost:3002', icon: '🛠️', name: 'prototyper', desc: 'ヒアリング×高速プロトタイプの相談窓口' },
   { url: 'http://localhost:3011', icon: '📊', name: 'data-vis', desc: 'データ可視化の受託制作' },
+  { url: 'http://localhost:3021', icon: '🏛️', name: '宮古議事録 プロモーション', desc: '宮古議事録の紹介LP' },
   { url: 'http://localhost:3003', icon: '🧠', name: 'shugorin', desc: '親子問題専門のカウンセリング' },
   { url: 'http://localhost:3004', icon: '🌊', name: 'kaito', desc: 'セラピスト月ノ瀬 直のページ' },
   { url: 'http://localhost:3013', icon: '🐈', name: 'kaito2', desc: '月ノ瀬 直のページ（リニューアル版・kaito.insightlens.jp）' },

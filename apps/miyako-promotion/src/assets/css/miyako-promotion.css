@@ -1,0 +1,1231 @@
+/*
+ * miyako-promotion.insightlens.jp
+ * デザインは data-vis.insightlens.jp の CSS を土台にしている（クラス接頭辞だけ mp- に変更）
+ * 色: ベース＝白と淡い青グレー／メイン＝青（miyako 本体と同じ）／アクセント＝オレンジ
+ */
+
+.mp-page {
+  --mp-main: #1d6fd6;
+  --mp-main-dark: #134c9c;
+  --mp-main-deep: #0e3672;
+  --mp-accent: #f08c1e;
+  --mp-accent-dark: #d97606;
+  --mp-base: #f1f6fc;
+  --mp-line: #dbe4ef;
+  --mp-text: #1f2a37;
+  --mp-text-sub: #4b5868;
+  --mp-radius: 10px;
+  --mp-shadow: 0 4px 18px rgba(20, 60, 120, 0.1);
+  --mp-font: 'Noto Sans JP', 'メイリオ', sans-serif;
+  --mp-font-num: 'Roboto', 'Noto Sans JP', sans-serif;
+
+  font-family: var(--mp-font);
+  color: var(--mp-text);
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mp-page *,
+.mp-page *::before,
+.mp-page *::after {
+  box-sizing: border-box;
+}
+
+/*
+ * リセットは :where() で詳細度を 0 にする。
+ * `.mp-page p`（クラス＋要素）のままだと `.mp-hero-sub` などの単一クラスより強く、
+ * 各部品に書いた margin / padding が全部 0 に潰されてしまう
+ */
+:where(.mp-page) :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.mp-page) :where(ul, ol) {
+  list-style: none;
+}
+
+.mp-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mp-page img {
+  max-width: 100%;
+  display: block;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+.mp-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.mp-wrap-narrow {
+  max-width: 880px;
+}
+
+.mp-num {
+  font-family: var(--mp-font-num);
+}
+
+.mp-sp {
+  display: none;
+}
+
+/* ---------- ボタン ---------- */
+
+.mp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.mp-btn:hover {
+  transform: translateY(-2px);
+}
+
+.mp-page .mp-btn-accent {
+  background: var(--mp-accent);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(240, 140, 30, 0.35);
+}
+
+.mp-btn-accent:hover {
+  background: var(--mp-accent-dark);
+}
+
+.mp-page .mp-btn-main {
+  background: var(--mp-main);
+  color: #fff;
+}
+
+.mp-btn-main:hover {
+  background: var(--mp-main-dark);
+}
+
+.mp-btn-lg {
+  padding: 18px 40px;
+  font-size: 19px;
+}
+
+.mp-btn-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mp-accent);
+  font-size: 15px;
+}
+
+.mp-page .mp-text-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--mp-main);
+  font-weight: 700;
+  border-bottom: 2px solid rgba(29, 111, 214, 0.25);
+}
+
+.mp-text-link:hover {
+  border-bottom-color: var(--mp-main);
+}
+
+/* ---------- 上部の帯・ヘッダー ---------- */
+
+.mp-topbar {
+  background: var(--mp-base);
+  font-size: 12px;
+  color: var(--mp-text-sub);
+}
+
+.mp-topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.mp-topbar a {
+  color: var(--mp-main);
+  font-weight: 700;
+}
+
+.mp-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--mp-line);
+}
+
+.mp-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  gap: 24px;
+}
+
+.mp-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.mp-logo-name {
+  font-weight: 900;
+  font-size: 21px;
+  color: var(--mp-main-deep);
+  letter-spacing: 0.01em;
+}
+
+.mp-logo-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mp-text-sub);
+}
+
+.mp-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.mp-nav a:not(.mp-btn):hover {
+  color: var(--mp-main);
+}
+
+.mp-menu-btn {
+  display: none;
+}
+
+/* ---------- ヒーロー ---------- */
+
+.mp-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.12) 0, transparent 40%),
+    linear-gradient(135deg, var(--mp-main) 0%, var(--mp-main-dark) 100%);
+  color: #fff;
+  padding: 56px 0 120px;
+  overflow: hidden;
+}
+
+.mp-hero-inner {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.mp-hero-tag {
+  display: inline-block;
+  background: #fff;
+  color: var(--mp-main);
+  font-weight: 700;
+  font-size: 18px;
+  padding: 4px 16px;
+  margin-bottom: 18px;
+}
+
+.mp-hero-catch {
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.mp-hero-catch-em {
+  color: #ffd29a;
+}
+
+.mp-nb {
+  display: inline-block;
+}
+
+.mp-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 18px;
+}
+
+.mp-hero-chips li {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 1px 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.mp-hero-sub {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.9;
+  margin-bottom: 30px;
+}
+
+.mp-hero-visual {
+  position: relative;
+  padding: 20px 0 40px;
+}
+
+.mp-device {
+  background: #fff;
+  border-radius: 10px;
+  padding: 0 0 6px;
+  box-shadow: 0 24px 50px rgba(5, 25, 60, 0.35);
+  overflow: hidden;
+}
+
+.mp-device-bar {
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px;
+  background: #e9eef5;
+}
+
+.mp-device-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c3cddb;
+}
+
+.mp-device-sub {
+  position: absolute;
+  width: 46%;
+  left: -8%;
+  bottom: 0;
+  padding: 0;
+  border: 4px solid #fff;
+}
+
+.mp-badge {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  background: var(--mp-accent);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(120, 60, 0, 0.3);
+}
+
+.mp-badge-small {
+  font-size: 11px;
+}
+
+.mp-badge-mid {
+  font-size: 14px;
+}
+
+.mp-badge-num {
+  font-family: var(--mp-font-num);
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.mp-badge-num small {
+  font-family: var(--mp-font);
+  font-size: 15px;
+  margin-left: 2px;
+}
+
+/* ヒーローの下端に重なる2枚のカード */
+.mp-hero-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  max-width: 900px;
+  margin-top: -76px;
+  position: relative;
+  z-index: 2;
+}
+
+.mp-hero-card {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  background: #fff;
+  padding: 16px 20px;
+  box-shadow: var(--mp-shadow);
+}
+
+.mp-hero-card-icon {
+  flex: none;
+  width: 100px;
+  height: 100px;
+  background: var(--mp-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--mp-main-dark);
+}
+
+.mp-hero-card-body {
+  flex: 1;
+  text-align: center;
+}
+
+.mp-hero-card-lead {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--mp-main);
+}
+
+.mp-hero-card-big {
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--mp-accent);
+  line-height: 1.2;
+}
+
+.mp-hero-card-big .mp-num {
+  font-size: 52px;
+  font-weight: 900;
+  margin: 0 2px;
+}
+
+.mp-hero-card-note {
+  font-size: 12px;
+  color: var(--mp-text-sub);
+  font-weight: 500;
+}
+
+/* ---------- セクション共通 ---------- */
+
+.mp-section {
+  padding: 96px 0;
+}
+
+.mp-section-tint {
+  background: var(--mp-base);
+}
+
+.mp-section-main {
+  background: linear-gradient(135deg, var(--mp-main-dark), var(--mp-main-deep));
+  color: #fff;
+}
+
+.mp-label {
+  font-family: var(--mp-font-num);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--mp-accent);
+  text-align: center;
+}
+
+.mp-title {
+  text-align: center;
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--mp-main-deep);
+  margin: 6px 0 20px;
+}
+
+.mp-title.is-light,
+.mp-label.is-light {
+  color: #fff;
+}
+
+.mp-label.is-light {
+  color: #ffc27d;
+}
+
+.mp-lead {
+  text-align: center;
+  font-weight: 500;
+  color: var(--mp-text-sub);
+  margin-bottom: 44px;
+}
+
+.mp-note-inline {
+  font-size: 14px;
+  color: var(--mp-accent-dark);
+  font-weight: 700;
+}
+
+/* ---------- お悩み ---------- */
+
+.mp-worry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.mp-worry {
+  background: #fff;
+  border: 2px solid var(--mp-line);
+  border-top: 6px solid var(--mp-main);
+  padding: 26px 26px 28px;
+}
+
+.mp-worry-who {
+  display: inline-block;
+  background: var(--mp-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 1px 12px;
+  border-radius: 999px;
+}
+
+.mp-worry-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--mp-main-deep);
+  margin: 12px 0 12px;
+  line-height: 1.5;
+}
+
+.mp-worry li {
+  position: relative;
+  padding-left: 22px;
+  font-weight: 500;
+  color: var(--mp-text-sub);
+}
+
+.mp-worry li + li {
+  margin-top: 6px;
+}
+
+.mp-worry li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 3px solid var(--mp-main);
+}
+
+/* ---------- 事例：Before / After ---------- */
+
+.mp-ba {
+  display: grid;
+  grid-template-columns: 1fr 56px 1fr;
+  align-items: stretch;
+  margin-top: 36px;
+}
+
+.mp-ba-col {
+  background: #fff;
+  padding: 28px;
+  box-shadow: var(--mp-shadow);
+  border-radius: var(--mp-radius);
+}
+
+.mp-ba-before {
+  background: #fafbfc;
+}
+
+.mp-ba-tag {
+  display: inline-block;
+  font-family: var(--mp-font-num);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 2px 12px;
+  border-radius: 4px;
+  background: #8b96a5;
+  color: #fff;
+}
+
+.mp-ba-after .mp-ba-tag {
+  background: var(--mp-accent);
+}
+
+.mp-ba-col h3 {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 12px 0 10px;
+  color: var(--mp-main-deep);
+}
+
+.mp-ba-before h3 {
+  color: #4b5563;
+}
+
+.mp-ba-col > p {
+  color: var(--mp-text-sub);
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.mp-ba-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mp-accent);
+}
+
+.mp-pdf-list {
+  margin-top: 18px;
+  border: 1px solid var(--mp-line);
+  background: #fff;
+}
+
+.mp-pdf-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: #6b7280;
+  border-bottom: 1px solid #eef1f5;
+}
+
+.mp-pdf-icon {
+  font-family: var(--mp-font-num);
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: #d9534f;
+  padding: 0 5px;
+  border-radius: 2px;
+}
+
+.mp-pdf-list .mp-pdf-more {
+  justify-content: center;
+  border-bottom: none;
+}
+
+.mp-after-points {
+  margin: 16px 0 22px;
+}
+
+.mp-after-points li {
+  position: relative;
+  padding-left: 30px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.mp-after-points li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mp-main);
+  color: #fff;
+  font-size: 13px;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* ---------- 事例：FEATURE ---------- */
+
+.mp-features {
+  margin-top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.mp-feature {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.mp-feature.is-reverse .mp-feature-img {
+  order: 2;
+}
+
+.mp-feature-img {
+  padding: 0;
+  border: 1px solid var(--mp-line);
+  border-radius: var(--mp-radius);
+  overflow: hidden;
+  background: #fff;
+  cursor: zoom-in;
+  box-shadow: var(--mp-shadow);
+  transition: transform 0.2s;
+}
+
+.mp-feature-img:hover {
+  transform: scale(1.01);
+}
+
+.mp-feature-num {
+  font-family: var(--mp-font-num);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--mp-main);
+}
+
+.mp-feature-num .mp-num {
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--mp-accent);
+  margin-left: 4px;
+}
+
+.mp-feature-text h3 {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.5;
+  color: var(--mp-main-deep);
+  margin: 4px 0 12px;
+}
+
+.mp-feature-text > p {
+  color: var(--mp-text-sub);
+  font-weight: 500;
+}
+
+/* ---------- つくり方 ---------- */
+
+.mp-how-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 40px;
+  counter-reset: how;
+}
+
+.mp-how {
+  position: relative;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--mp-radius);
+  padding: 24px 22px;
+}
+
+.mp-how:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  border: 8px solid transparent;
+  border-left: 10px solid var(--mp-accent);
+  transform: translateY(-50%);
+}
+
+.mp-how-num {
+  display: block;
+  font-size: 40px;
+  font-weight: 900;
+  color: #ffc27d;
+  line-height: 1;
+}
+
+.mp-how h3 {
+  font-size: 21px;
+  font-weight: 900;
+  margin: 10px 0 8px;
+}
+
+.mp-how p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.mp-tools {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.mp-tools-label {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.mp-tools ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mp-tools li {
+  background: #fff;
+  color: var(--mp-main-dark);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 5px 16px;
+  border-radius: 999px;
+}
+
+/* ---------- 流れ ---------- */
+
+.mp-flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 36px;
+}
+
+.mp-flow li {
+  background: #fff;
+  border-radius: var(--mp-radius);
+  padding: 24px 22px;
+  box-shadow: var(--mp-shadow);
+  border-top: 5px solid var(--mp-main);
+}
+
+.mp-flow li:nth-child(2) {
+  border-top-color: var(--mp-accent);
+}
+
+.mp-flow-num {
+  font-family: var(--mp-font-num);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--mp-main);
+}
+
+.mp-flow-num .mp-num {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.mp-flow h3 {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--mp-main-deep);
+  margin: 4px 0 8px;
+}
+
+.mp-flow p {
+  font-size: 14px;
+  color: var(--mp-text-sub);
+  font-weight: 500;
+}
+
+/* ---------- FAQ ---------- */
+
+.mp-faq {
+  margin-top: 32px;
+}
+
+.mp-faq-item {
+  border-bottom: 1px solid var(--mp-line);
+  padding: 22px 0;
+}
+
+.mp-faq-item:first-child {
+  border-top: 1px solid var(--mp-line);
+}
+
+.mp-faq dt,
+.mp-faq dd {
+  position: relative;
+  padding-left: 44px;
+}
+
+.mp-faq dt {
+  font-weight: 900;
+  font-size: 17px;
+  color: var(--mp-main-deep);
+}
+
+.mp-faq dd {
+  margin-top: 10px;
+  color: var(--mp-text-sub);
+  font-weight: 500;
+}
+
+.mp-faq dt::before,
+.mp-faq dd::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-family: var(--mp-font-num);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 30px;
+  text-align: center;
+  color: #fff;
+}
+
+.mp-faq dt::before {
+  content: 'Q';
+  background: var(--mp-main);
+}
+
+.mp-faq dd::before {
+  content: 'A';
+  background: var(--mp-accent);
+}
+
+/* ---------- 最後の CTA・フッター ---------- */
+
+.mp-cta {
+  background:
+    radial-gradient(circle at 15% 80%, rgba(255, 255, 255, 0.12) 0, transparent 40%),
+    linear-gradient(135deg, var(--mp-main) 0%, var(--mp-main-dark) 100%);
+  color: #fff;
+  padding: 80px 0;
+  text-align: center;
+}
+
+.mp-cta-sub {
+  font-weight: 700;
+  color: #ffd29a;
+}
+
+.mp-cta-title {
+  font-size: clamp(24px, 3.4vw, 36px);
+  font-weight: 900;
+  line-height: 1.5;
+  margin: 8px 0 14px;
+}
+
+.mp-cta-note {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 30px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.mp-footer {
+  background: var(--mp-main-deep);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  padding: 22px 0;
+}
+
+.mp-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mp-footer a:hover {
+  color: #fff;
+}
+
+.mp-footer-links {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* ---------- このページだけの部品 ---------- */
+
+.mp-feature-name {
+  display: inline-block;
+  margin-top: 6px;
+  background: var(--mp-main);
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 1px 12px;
+  border-radius: 999px;
+}
+
+.mp-feature-text > .mp-feature-name + h3 {
+  margin-top: 10px;
+}
+
+.mp-feature-text > .mp-feature-period {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #6b7888;
+}
+
+.mp-feature-text .mp-text-link {
+  display: table;
+}
+
+.mp-how-note {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.mp-page .mp-how-note a {
+  color: #ffd29a;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ---------- 拡大表示 ---------- */
+
+.mp-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 20, 40, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+
+.mp-lightbox img {
+  max-width: 92vw;
+  max-height: 90vh;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.mp-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+/* ---------- タブレット ---------- */
+
+@media (max-width: 1040px) {
+  .mp-nav {
+    gap: 18px;
+    font-size: 14px;
+  }
+
+  .mp-hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-hero-visual {
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .mp-how-list,
+  .mp-flow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mp-how:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* ---------- スマホ ---------- */
+
+@media (max-width: 760px) {
+  .mp-pc {
+    display: none;
+  }
+
+  .mp-sp {
+    display: inline;
+  }
+
+  .mp-wrap {
+    padding: 0 16px;
+  }
+
+  .mp-topbar {
+    display: none;
+  }
+
+  .mp-header-inner {
+    height: 62px;
+  }
+
+  .mp-logo-sub {
+    display: none;
+  }
+
+  .mp-menu-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .mp-menu-btn span {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--mp-main-deep);
+  }
+
+  .mp-nav {
+    display: none;
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: #fff;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    padding: 8px 16px 20px;
+  }
+
+  .mp-nav.is-open {
+    display: flex;
+  }
+
+  .mp-nav a:not(.mp-btn) {
+    width: 100%;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--mp-line);
+  }
+
+  .mp-nav-cta {
+    margin-top: 16px;
+  }
+
+  .mp-hero {
+    padding: 36px 0 110px;
+  }
+
+  .mp-hero-tag {
+    font-size: 14px;
+  }
+
+  .mp-hero-chips li {
+    font-size: 13px;
+  }
+
+  .mp-hero-sub {
+    font-size: 15px;
+  }
+
+  .mp-btn-lg {
+    width: 100%;
+    font-size: 17px;
+    padding: 16px 20px;
+  }
+
+  .mp-badge {
+    width: 112px;
+    height: 112px;
+    top: -6px;
+    right: -4px;
+  }
+
+  .mp-badge-num {
+    font-size: 32px;
+  }
+
+  .mp-badge-mid {
+    font-size: 11px;
+  }
+
+  .mp-badge-small {
+    font-size: 9px;
+  }
+
+  .mp-device-sub {
+    left: -4px;
+  }
+
+  .mp-hero-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: -80px;
+  }
+
+  .mp-hero-card-icon {
+    width: 76px;
+    height: 76px;
+    font-size: 12px;
+  }
+
+  .mp-hero-card-big .mp-num {
+    font-size: 40px;
+  }
+
+  .mp-section {
+    padding: 64px 0;
+  }
+
+  .mp-worry-grid,
+  .mp-how-list,
+  .mp-flow,
+  .mp-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-feature {
+    gap: 18px;
+  }
+
+  .mp-feature.is-reverse .mp-feature-img {
+    order: 0;
+  }
+
+  .mp-ba {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-ba-arrow {
+    transform: rotate(90deg);
+    padding: 6px 0;
+  }
+
+  .mp-ba-col {
+    padding: 22px 18px;
+  }
+}
+
+.mp-btn-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}

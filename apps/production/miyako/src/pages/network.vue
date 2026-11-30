@@ -169,6 +169,22 @@ async function renderGraph() {
           'curve-style': 'bezier',
         } as any
       },
+      // 隣接（ホバー中の円とつながる円・線）は控えめに。選択中の色を残すため selected より前に置く
+      {
+        selector: 'node.neighbor',
+        style: {
+          'border-color': '#c5dbf5',
+          'border-width': 3,
+          'z-index': 997,
+        } as any
+      },
+      {
+        selector: 'edge.neighbor',
+        style: {
+          'opacity': 0.8,
+          'z-index': 996,
+        } as any
+      },
       {
         selector: 'node.selected',
         style: {
@@ -268,14 +284,15 @@ async function renderGraph() {
       x: pos.x,
       y: pos.y,
     }
-    // 円のみハイライト（隣接する円・線は巻き込まない）
-    cy!.elements().not('.selected').addClass('dimmed')
+    // ホバーした円は強く、線でつながる円とその線は軽くハイライト
+    cy!.elements().not('.selected, .edge-selected').addClass('dimmed')
+    node.neighborhood().removeClass('dimmed').addClass('neighbor')
     node.removeClass('dimmed').addClass('highlighted')
   })
 
   cy.on('mouseout', 'node', () => {
     tooltip.value = null
-    cy!.elements().removeClass('dimmed highlighted')
+    cy!.elements().removeClass('dimmed highlighted neighbor')
   })
 
   // 線は両端の円ごとハイライト

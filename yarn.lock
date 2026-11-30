@@ -9604,6 +9604,14 @@ __metadata:
   languageName: node
   linkType: hard
 
+"miyako-promotion@workspace:apps/miyako-promotion":
+  version: 0.0.0-use.local
+  resolution: "miyako-promotion@workspace:apps/miyako-promotion"
+  dependencies:
+    nuxt: "npm:^4.5.2"
+  languageName: unknown
+  linkType: soft
+
 "miyako@workspace:apps/production/miyako":
   version: 0.0.0-use.local
   resolution: "miyako@workspace:apps/production/miyako"

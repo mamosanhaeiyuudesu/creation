@@ -24,6 +24,7 @@ apps/
 ├── kikigaki-promotion/ # キキガキのプロモーションLP（kikigaki-promotion.insightlens.jp。たたき段階）
 ├── interview/      # ライフインタビュー（しゅごりんの自伝インタビュー）のLP（interview.insightlens.jp）
 ├── ai-consultant/  # AI活用相談（1on1・10回10万円）のLP（ai-consultant.insightlens.jp）
+├── miyako-promotion/ # 宮古議事録（production/miyako）のプロモーションLP（miyako-promotion.insightlens.jp）
 ├── genogram/       # ジェノグラム作成ツール（Cloudflare Workers。AIテキスト解釈の1APIルートのみ持つ）
 └── production/     # 一般ユーザー向けの本番サービス（専用D1・専用ドメイン）
     ├── kikigaki/   # キキガキ本番版（Firebase Auth + Stripe + D1。Cloudflare Workers）
@@ -46,7 +47,7 @@ apps/
 
 `apps/production/manabi/` → キーワード: **まなび・manabi・manabi.insightlens.jp・学びドリル・osarai**（ai-tools の `/manabi` は撤去済み）
 
-`apps/production/miyako/` → キーワード: **miyako・宮古議事録・議事録分析・miyako.insightlens.jp**（ai-tools の `/miyako` は撤去済み）
+`apps/production/miyako/` → キーワード: **miyako・宮古議事録・議事録分析・miyako.insightlens.jp**（ai-tools の `/miyako` は撤去済み。紹介LPの「miyako-promotion」は `apps/miyako-promotion/`）
 
 `apps/production/kikigaki/` → キーワード: **キキガキ・kikigaki・キキガキ本番版・kikigaki.insightlens.jp・課金・Stripe・ログイン(Firebase)**
 
@@ -73,6 +74,7 @@ apps/
 | interview | 3017 | ライフインタビュー（聞き手しゅごりん）のLP（interview.insightlens.jp）。色は manabi（紙色・紺・赤）、フォント・構成は shimano-papa 準拠。未確定の問い合わせ先・実施方法・プロフィールは `src/config/site.ts` に集約（空なら自動で案内文） |
 | ai-consultant | 3018 | AI活用相談のLP（ai-consultant.insightlens.jp）。個人でAIを仕事に使いたい人向けに、要望を事前に聞いて1on1で教える10回コース（10万円・1回60分）＋単発お試し60分5,000円。担当は prototyper と同じまもりん（問い合わせフォームも同じ）。interview と同じ構成で、アクセントだけ青緑。料金・問い合わせ先・実施方法・プロフィールは `src/config/site.ts` に集約 |
 | kikigaki-promotion | 3019 | キキガキのプロモーションLP（kikigaki-promotion.insightlens.jp）。**たたき段階**（`site.draft` が true の間は noindex）。生成り＋オレンジのあたたかい見た目。訴求は「大切な会話を記録して読み返す」・強みは一枚で見れる／履歴一覧／ドライブ→NotebookLM。URL・無料告知は `src/config/site.ts` と `pages/index.vue` |
+| miyako-promotion | 3021 | 宮古議事録（`apps/production/miyako`）の紹介LP（miyako-promotion.insightlens.jp）。紹介するのは本体のタブにある3機能（直近の傾向・全体像・キーワード検索）だけ。見た目は data-vis 準拠。リンク先は `src/config/site.ts`。画面画像は `src/public/images/`（本体の見た目を変えたら撮り直す） |
 | otto-no-hon | 3016 | shimano-papa-husband。「夫へ贈る本」LP（otto-no-hon.insightlens.jp）。申し込みは妻、語り手は夫 |
 
 ### 本番サービス一覧
