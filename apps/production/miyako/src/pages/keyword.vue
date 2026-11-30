@@ -4,7 +4,7 @@ definePageMeta({ ssr: false })
 useHead({ title: import.meta.dev ? '宮古議事録 (dev)' : '宮古議事録' })
 
 const HISTORY_KEY = 'miyako_recent_keywords'
-const CACHE_PREFIX = 'miyako_keyword_evolution:'
+const CACHE_PREFIX = 'miyako_keyword_evolution:v2:'
 const MAX_HISTORY = 5
 
 // 検索欄の下に出すおすすめ。全体像の分類ごとに、宮古島ならではの話題を2つ。
@@ -41,10 +41,7 @@ const loading = ref(false)
 const phases = ref<AiPhase[]>([])
 const recentSearches = ref<string[]>([])
 const allExpanded = ref(false)
-
-function toggleDetail(_i: number) {
-  allExpanded.value = !allExpanded.value
-}
+const hasDetail = computed(() => phases.value.some(p => p.detail))
 
 function breakAtKuten(text: string): string {
   if (!text) return ''
@@ -216,11 +213,7 @@ onMounted(() => {
         <div class="flex flex-col md:flex-row md:items-stretch gap-0">
           <template v-for="(phase, i) in phases" :key="i">
             <!-- フェーズカード -->
-            <div
-              class="phase-card flex-1 min-w-0"
-              :class="{ 'phase-card-expanded': allExpanded }"
-              @click="toggleDetail(i)"
-            >
+            <div class="phase-card flex-1 min-w-0">
               <!-- 時代ラベル -->
               <div class="phase-era">
                 <span class="text-[12px] font-bold text-[#134c9c]">{{ phase.era }}</span>
@@ -229,11 +222,6 @@ onMounted(() => {
               <div class="phase-title">{{ phase.title }}</div>
               <!-- 概要 -->
               <div class="phase-summary">{{ breakAtKuten(phase.summary) }}</div>
-              <!-- 展開トリガー -->
-              <div class="phase-toggle" :class="{ 'phase-toggle-open': allExpanded }">
-                <span>{{ allExpanded ? '閉じる' : '詳しく見る' }}</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="phase-toggle-chevron"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
               <!-- 詳細（展開時のみ） -->
               <div v-if="allExpanded && phase.detail" class="phase-detail">
                 {{ breakAtKuten(phase.detail) }}
@@ -251,6 +239,19 @@ onMounted(() => {
           <div v-if="phases.length === 0" class="flex flex-col items-center justify-center py-16 gap-3 w-full">
                         <p class="text-[13px] text-[#6b7888]">「{{ searchedWord }}」に関する議論は見つかりませんでした</p>
           </div>
+        </div>
+
+        <div v-if="hasDetail" class="flex justify-end mt-3">
+          <button
+            type="button"
+            class="detail-toggle"
+            :class="{ 'detail-toggle-open': allExpanded }"
+            :aria-expanded="allExpanded"
+            @click="allExpanded = !allExpanded"
+          >
+            <span>{{ allExpanded ? '閉じる' : '詳しく見る' }}</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="detail-toggle-chevron"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
       </div>
 
@@ -325,16 +326,6 @@ onMounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-.phase-card:hover {
-  border-color: #1d6fd6;
-  box-shadow: 0 4px 14px rgba(29,111,214,0.13), 0 0 0 1px rgba(29,111,214,0.15);
-}
-.phase-card-expanded {
-  border-color: #1d6fd6;
-  box-shadow: 0 4px 14px rgba(29,111,214,0.13), 0 0 0 1px rgba(29,111,214,0.2);
 }
 
 .phase-era {
@@ -364,22 +355,27 @@ onMounted(() => {
   white-space: pre-line;
 }
 
-.phase-toggle {
-  display: flex;
+.detail-toggle {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #6b7888;
-  padding: 5px 14px 9px;
-  margin-top: auto;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #134c9c;
+  background: #fff;
+  border: 1px solid #1d6fd6;
+  border-radius: 9999px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background 0.12s;
 }
-.phase-toggle-open {
-  color: #1d6fd6;
+.detail-toggle:hover {
+  background: #e6f0fb;
 }
-.phase-toggle-chevron {
+.detail-toggle-chevron {
   transition: transform 0.2s;
 }
-.phase-toggle-open .phase-toggle-chevron {
+.detail-toggle-open .detail-toggle-chevron {
   transform: rotate(180deg);
 }
 

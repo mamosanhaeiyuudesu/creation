@@ -26,7 +26,7 @@ interface AiPhase {
 }
 
 const MAX_EDGES_PER_NODE = 6
-const CACHE_PREFIX = 'miyako_keyword_evolution:'
+const CACHE_PREFIX = 'miyako_keyword_evolution:v2:'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,6 +54,7 @@ const aiLoading = ref(false)
 const popupOpen = ref(false)
 const showLegendHelp = ref(false) // 凡例の「?」（円と線の意味）
 const allExpanded = ref(false)
+const hasDetail = computed(() => phases.value.some(p => p.detail))
 
 let cy: any = null
 
@@ -576,28 +577,35 @@ watch(selectedCategory, () => {
           </div>
 
           <!-- Phase timeline -->
-          <div v-else class="popup-timeline">
-            <template v-for="(phase, i) in phases" :key="i">
-              <div
-                class="phase-card flex-1 min-w-0"
-                :class="{ 'phase-card-expanded': allExpanded }"
-                @click="allExpanded = !allExpanded"
-              >
-                <div class="phase-era">
-                  <span class="text-[12px] font-bold text-[#134c9c]">{{ phase.era }}</span>
+          <div v-else class="popup-scroll">
+            <div class="popup-timeline">
+              <template v-for="(phase, i) in phases" :key="i">
+                <div class="phase-card flex-1 min-w-0">
+                  <div class="phase-era">
+                    <span class="text-[12px] font-bold text-[#134c9c]">{{ phase.era }}</span>
+                  </div>
+                  <div class="phase-title">{{ phase.title }}</div>
+                  <div class="phase-summary">{{ breakAtKuten(phase.summary) }}</div>
+                  <div v-if="allExpanded && phase.detail" class="phase-detail">
+                    {{ breakAtKuten(phase.detail) }}
+                  </div>
                 </div>
-                <div class="phase-title">{{ phase.title }}</div>
-                <div class="phase-summary">{{ breakAtKuten(phase.summary) }}</div>
-                <div class="phase-toggle" :class="{ 'phase-toggle-open': allExpanded }">
-                  <span>{{ allExpanded ? '閉じる' : '詳しく見る' }}</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="phase-toggle-chevron"><polyline points="6 9 12 15 18 9"/></svg>
-                </div>
-                <div v-if="allExpanded && phase.detail" class="phase-detail">
-                  {{ breakAtKuten(phase.detail) }}
-                </div>
-              </div>
-              <div v-if="i < phases.length - 1" class="phase-arrow">→</div>
-            </template>
+                <div v-if="i < phases.length - 1" class="phase-arrow">→</div>
+              </template>
+            </div>
+          </div>
+
+          <div v-if="!aiLoading && hasDetail" class="popup-footer">
+            <button
+              type="button"
+              class="detail-toggle"
+              :class="{ 'detail-toggle-open': allExpanded }"
+              :aria-expanded="allExpanded"
+              @click="allExpanded = !allExpanded"
+            >
+              <span>{{ allExpanded ? '閉じる' : '詳しく見る' }}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="detail-toggle-chevron"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
           </div>
         </div>
       </div>
@@ -839,15 +847,28 @@ watch(selectedCategory, () => {
   color: #1f2a37;
 }
 
+/* 縦のスクロールは外側で受ける（横並びの flex 自体をスクロールさせると、長いカードの下が切れる） */
+.popup-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
 .popup-timeline {
   display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 0;
   padding: 16px;
-  overflow-x: auto;
-  overflow-y: auto;
-  flex: 1;
+}
+
+.popup-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  background: #fff;
+  border-top: 1px solid #dbe4ef;
 }
 
 /* ── Phase cards (same style as keyword.vue) ── */
@@ -860,17 +881,7 @@ watch(selectedCategory, () => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
-  transition: box-shadow 0.15s, border-color 0.15s;
   min-width: 160px;
-}
-.phase-card:hover {
-  border-color: #1d6fd6;
-  box-shadow: 0 4px 14px rgba(29,111,214,0.13), 0 0 0 1px rgba(29,111,214,0.15);
-}
-.phase-card-expanded {
-  border-color: #1d6fd6;
-  box-shadow: 0 4px 14px rgba(29,111,214,0.13), 0 0 0 1px rgba(29,111,214,0.2);
 }
 
 .phase-era {
@@ -900,21 +911,27 @@ watch(selectedCategory, () => {
   white-space: pre-line;
 }
 
-.phase-toggle {
-  display: flex;
+.detail-toggle {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #6b7888;
-  padding: 5px 14px 9px;
-  margin-top: auto;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #134c9c;
+  background: #fff;
+  border: 1px solid #1d6fd6;
+  border-radius: 9999px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background 0.12s;
 }
-.phase-toggle-open { color: #1d6fd6; }
-
-.phase-toggle-chevron {
+.detail-toggle:hover {
+  background: #e6f0fb;
+}
+.detail-toggle-chevron {
   transition: transform 0.2s;
 }
-.phase-toggle-open .phase-toggle-chevron {
+.detail-toggle-open .detail-toggle-chevron {
   transform: rotate(180deg);
 }
 
