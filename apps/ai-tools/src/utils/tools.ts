@@ -18,10 +18,16 @@ export type Section = {
 }
 
 /**
- * キキガキ（新）のリンク先。本番は別ドメイン、dev のときだけ手元の dev サーバー（apps/production/kikigaki の :3009）。
- * ※ ai-tools の /kikigaki は旧キキガキなので、そちらへは向けない（一覧の「キキガキ（旧）」がそれ）。
+ * 別ドメインで動くアプリのリンク先。本番は独自ドメイン、dev のときだけ手元の dev サーバー。
+ * ポートはルート package.json の dev:<name> と揃える。
+ * ※ ai-tools の /kikigaki は旧キキガキなので、キキガキ（新）はそちらへ向けない（一覧の「キキガキ（旧）」がそれ）。
  */
-const KIKIGAKI_URL = import.meta.dev ? 'http://localhost:3009' : 'https://kikigaki.insightlens.jp'
+const externalUrl = (devPort: number, url: string) => (import.meta.dev ? `http://localhost:${devPort}` : url)
+
+const KIKIGAKI_URL = externalUrl(3009, 'https://kikigaki.insightlens.jp')
+const MANABI_URL = externalUrl(3010, 'https://manabi.insightlens.jp')
+const MIYAKO_URL = externalUrl(3020, 'https://miyako.insightlens.jp')
+const GENOGRAM_URL = externalUrl(3008, 'https://genogram.insightlens.jp')
 
 export const SECTIONS: Section[] = [
   {
@@ -31,13 +37,13 @@ export const SECTIONS: Section[] = [
     tools: [
       { path: KIKIGAKI_URL, icon: '🗒️', name: 'キキガキ', desc: '会議の録音から議事録をつくり、確認してPDFで保存。Googleでログインして使える一般公開版。', tags: ['要ログイン', '別ドメイン'] },
       { path: '/nikki', icon: '🌷', name: '日記', desc: 'カレンダーの日を選んで話すだけ。その日の手応えの残る出来事をAIが拾って横並びに残す。', tags: ['要ログイン', 'Google連携'] },
-      { path: 'https://manabi.insightlens.jp', icon: '✅', name: 'マナビー', desc: 'テーマを書くとAIが選択式の問題をつくる学びのドリル。URLで送れば同じ問題を解いてもらえる。みんなの問題や、授業用のA4問題集（PDF）も。', tags: ['ログイン不要', '共有リンク', '別ドメイン'] },
-      { path: 'https://miyako.insightlens.jp', icon: '🏝️', name: '宮古島市議会 議事録', desc: '最新の定例会でよく議論された言葉をワードクラウドで。全体像・年別・議員別・キーワード検索とAI解説も。', tags: ['ログイン不要', '別ドメイン'] },
+      { path: MANABI_URL, icon: '✅', name: 'マナビー', desc: 'テーマを書くとAIが選択式の問題をつくる学びのドリル。URLで送れば同じ問題を解いてもらえる。みんなの問題や、授業用のA4問題集（PDF）も。', tags: ['ログイン不要', '共有リンク', '別ドメイン'] },
+      { path: MIYAKO_URL, icon: '🏝️', name: '宮古島市議会 議事録', desc: '最新の定例会でよく議論された言葉をワードクラウドで。全体像・年別・議員別・キーワード検索とAI解説も。', tags: ['ログイン不要', '別ドメイン'] },
       { path: '/ai-manager', icon: '🤖', name: 'AI管理', desc: 'AIを呼んでいる場所ごとに、モデル・オプション・プロンプトがいつどう変わってきたかを履歴で見る。', tags: ['要ログイン'] },
       { path: '/palette', icon: '🎨', name: 'palette', desc: 'FLUX に自分の LoRA を載せて画像を生成。日本語で書くと英語プロンプトに変換。画像→画像、テキストからインスタ用の読み上げ動画づくりにも対応。', tags: ['要ログイン'] },
       { path: '/games/panel-de-pon', icon: '🎴', name: 'パネルでポン', desc: 'SFC版パネルでポンをブラウザで。パネルを入れ替えて3つ以上並べて消す。' },
       { path: '/games/kendo2', icon: '🥋', name: '剣道 三本勝負', desc: '親子対戦もCOM対戦もできる剣道ゲーム。' },
-      { path: 'https://genogram.insightlens.jp', icon: '🧬', name: 'ジェノグラム', desc: '家族構成をAIに伝えると、家系図(ジェノグラム)と感情関係図をその場に描画する。', tags: ['別ドメイン'] },
+      { path: GENOGRAM_URL, icon: '🧬', name: 'ジェノグラム', desc: '家族構成をAIに伝えると、家系図(ジェノグラム)と感情関係図をその場に描画する。', tags: ['別ドメイン'] },
     ],
   },
   {
