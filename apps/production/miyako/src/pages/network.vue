@@ -3,7 +3,7 @@ definePageMeta({ ssr: false })
 
 useHead({ title: import.meta.dev ? '宮古議事録 (dev)' : '宮古議事録' })
 
-import { CATEGORY_WORDS, CATEGORIES, CATEGORY_SHORT } from '~/utils/miyako/categories'
+import { CATEGORY_WORDS, CATEGORIES, CATEGORY_SHORT, categoryExtraWords } from '~/utils/miyako/categories'
 
 interface Pair {
   source: string
@@ -32,6 +32,7 @@ const route = useRoute()
 const router = useRouter()
 
 const pairs = ref<Pair[]>([])
+const extraWords = ref<Record<string, Set<string>>>({}) // カテゴリの語ではないが、そのカテゴリの話でよく出る語
 const loading = ref(true)
 const rendering = ref(false)
 const cyContainer = ref<HTMLElement | null>(null)
@@ -73,10 +74,13 @@ function breakAtKuten(text: string): string {
 
 // ── グラフ構築 ──────────────────────────────────────
 
-function buildElements(categoryWords: Set<string> | null) {
-  const filtered = categoryWords
-    ? pairs.value.filter(p => categoryWords.has(p.source) || categoryWords.has(p.target))
-    : pairs.value.slice(0, 3000)
+// 円はカテゴリの語と、そのカテゴリに偏る語（extra）だけ。線は両端がそのどちらかで、少なくとも片方はカテゴリの語。
+// 以前は片方の端だけで線を出していたので、どのカテゴリにも「設置・作る・学校」が大きく出ていた（2026-11-30）
+function buildElements(categoryWords: Set<string>, extra: Set<string>) {
+  const inView = (w: string) => categoryWords.has(w) || extra.has(w)
+  const filtered = pairs.value.filter(p =>
+    inView(p.source) && inView(p.target) && (categoryWords.has(p.source) || categoryWords.has(p.target))
+  )
 
   const nodeEdgeCount = new Map<string, number>()
   const selectedEdges: Pair[] = []
@@ -94,7 +98,13 @@ function buildElements(categoryWords: Set<string> | null) {
   const nodeIds = [...new Set(selectedEdges.flatMap(e => [e.source, e.target]))]
   const countOf = (word: string) => wordCounts.value[word] ?? 0
 
-  const maxCount = Math.max(...nodeIds.map(countOf), 1)
+  // 円の大きさは、このカテゴリの図の中で一緒に出た回数の合計（全体での回数だと汎用的な語ほど大きくなる）
+  const weight = new Map<string, number>()
+  for (const e of filtered) {
+    weight.set(e.source, (weight.get(e.source) ?? 0) + e.count)
+    weight.set(e.target, (weight.get(e.target) ?? 0) + e.count)
+  }
+  const maxWeight = Math.max(...nodeIds.map(id => weight.get(id) ?? 0), 1)
   const maxEdgeCount = Math.max(...selectedEdges.map(e => e.count), 1)
 
   const nodes = nodeIds.map(id => ({
@@ -102,8 +112,9 @@ function buildElements(categoryWords: Set<string> | null) {
       id,
       label: id,
       count: countOf(id),
-      size: 20 + Math.pow(countOf(id) / maxCount, 0.4) * 36,
-    }
+      size: 20 + Math.pow((weight.get(id) ?? 0) / maxWeight, 0.4) * 36,
+    },
+    classes: categoryWords.has(id) ? '' : 'extra',
   }))
 
   const edges = selectedEdges.map((e, i) => ({
@@ -132,8 +143,8 @@ async function renderGraph() {
     cy = null
   }
 
-  const categoryWords = CATEGORY_WORDS[selectedCategory.value] ?? null
-  const { nodes, edges } = buildElements(categoryWords)
+  const categoryWords = CATEGORY_WORDS[selectedCategory.value] ?? new Set<string>()
+  const { nodes, edges } = buildElements(categoryWords, extraWords.value[selectedCategory.value] ?? new Set())
   graphStats.value = { nodes: nodes.length, edges: edges.length }
 
   const { default: cytoscape } = await import('cytoscape')
@@ -159,6 +170,15 @@ async function renderGraph() {
           'min-zoomed-font-size': 7,
           'text-outline-width': 1.5,
           'text-outline-color': '#1d6fd6',
+        } as any
+      },
+      // カテゴリの単語帳には無いが、そのカテゴリの話でよく出る語はうすい色
+      {
+        selector: 'node.extra',
+        style: {
+          'background-color': '#7fa9dd',
+          'border-color': '#c5dbf5',
+          'text-outline-color': '#7fa9dd',
         } as any
       },
       {
@@ -430,6 +450,7 @@ onMounted(async () => {
   ])
   wordCounts.value = countData
   pairs.value = pairData
+  extraWords.value = categoryExtraWords(pairData)
   loading.value = false
   await nextTick()
   renderGraph()
@@ -508,7 +529,8 @@ watch(selectedCategory, () => {
             <p class="legend-help-title">円（単語）</p>
             <ul>
               <li>円1つが、会議録に出てくる単語1つです。</li>
-              <li><b>大きい</b>ほど、会議録によく出た単語です。大きさは、表示中の図で一番多い単語と比べて決まります。分類が違う図どうしでは比べられません。</li>
+              <li>出しているのは、その分類の単語と、その分類の話でよく一緒に出る単語（<b>うすい色</b>）だけです。どの分類でも使われる言葉（設置・問題など）は出していません。</li>
+              <li><b>大きい</b>ほど、その分類の単語とよく一緒に出た単語です。大きさは、表示中の図で一番多い単語と比べて決まります。分類が違う図どうしでは比べられません。</li>
               <li>円にマウスを合わせると、出現した回数が出ます。長い言葉（例：「〇〇施設」）の中に含まれる分は、短い単語の回数に入れていません。回数は自動で単語に区切って数えた目安です。</li>
             </ul>
 
@@ -529,7 +551,11 @@ watch(selectedCategory, () => {
 
           <div class="legend-row">
             <span class="legend-dot" />
-            <span>単語（大きさ＝出現した回数）</span>
+            <span>単語（大きさ＝この分類の中での話題の多さ）</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-dot legend-dot-extra" />
+            <span>この分類の話でよく出る単語</span>
           </div>
           <div class="legend-row">
             <span class="legend-line" />
@@ -765,6 +791,11 @@ watch(selectedCategory, () => {
   background: #1d6fd6;
   border: 1.5px solid #8fbaee;
   flex-shrink: 0;
+}
+
+.legend-dot-extra {
+  background: #7fa9dd;
+  border-color: #c5dbf5;
 }
 
 .legend-line {

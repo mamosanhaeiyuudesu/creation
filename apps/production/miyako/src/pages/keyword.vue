@@ -15,7 +15,7 @@ const SUGGESTIONS = [
   { category: '健康・福祉', words: ['宮古病院', '南静園'] },
   { category: '子育て・教育', words: ['結の橋学園', '学校統廃合'] },
   { category: '農林水産', words: ['サトウキビ', '地下ダム'] },
-  { category: '観光・商工', words: ['クルーズ船', '宿泊税'] },
+  { category: '観光', words: ['クルーズ船', '宿泊税'] },
   { category: 'まち・住まい', words: ['伊良部大橋', '下地島空港'] },
   { category: '防災・安全', words: ['停電', '水難事故'] },
   { category: '環境', words: ['地下水', 'サンゴ'] },
