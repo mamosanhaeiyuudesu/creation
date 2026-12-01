@@ -7,7 +7,10 @@
     "studio": "remotion studio src/index.jsx",
     "render": "remotion render src/index.jsx KikigakiShort out/kikigaki-short.mp4",
     "narration": "node narration.mjs",
-    "render:voice": "remotion render src/index.jsx KikigakiShort out/kikigaki-short-voice-preview.mp4 --props='{\"narration\":true}'"
+    "bgm": "node bgm.mjs",
+    "thumbnail": "remotion still src/index.jsx KikigakiThumbnail out/thumbnail.png",
+    "render:final": "remotion render src/index.jsx KikigakiShort out/kikigaki-short-final.mp4 --props='{\"narration\":true,\"bgm\":true}'",
+    "render:voice": "remotion render src/index.jsx KikigakiShort out/kikigaki-short-voice.mp4 --props='{\"narration\":true}'"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.547",

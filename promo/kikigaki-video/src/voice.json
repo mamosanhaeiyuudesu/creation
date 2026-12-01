@@ -1,67 +1,73 @@
-[
-  {
-    "file": "voice/00.wav",
-    "from": 8,
-    "frames": 89
+{
+  "extra": {
+    "title": 30,
+    "end": 30
   },
-  {
-    "file": "voice/01.wav",
-    "from": 110,
-    "frames": 61
-  },
-  {
-    "file": "voice/02.wav",
-    "from": 200,
-    "frames": 153
-  },
-  {
-    "file": "voice/03.wav",
-    "from": 410,
-    "frames": 59
-  },
-  {
-    "file": "voice/04.wav",
-    "from": 510,
-    "frames": 32
-  },
-  {
-    "file": "voice/05.wav",
-    "from": 590,
-    "frames": 75
-  },
-  {
-    "file": "voice/06.wav",
-    "from": 673,
-    "frames": 71
-  },
-  {
-    "file": "voice/07.wav",
-    "from": 752,
-    "frames": 105
-  },
-  {
-    "file": "voice/08.wav",
-    "from": 870,
-    "frames": 84
-  },
-  {
-    "file": "voice/09.wav",
-    "from": 1005,
-    "frames": 60
-  },
-  {
-    "file": "voice/10.wav",
-    "from": 1096,
-    "frames": 81
-  },
-  {
-    "file": "voice/11.wav",
-    "from": 1260,
-    "frames": 86
-  },
-  {
-    "file": "voice/12.wav",
-    "from": 1376,
-    "frames": 139
-  }
-]
+  "lines": [
+    {
+      "file": "voice/00.wav",
+      "from": 8,
+      "frames": 116
+    },
+    {
+      "file": "voice/01.wav",
+      "from": 140,
+      "frames": 69
+    },
+    {
+      "file": "voice/02.wav",
+      "from": 230,
+      "frames": 156
+    },
+    {
+      "file": "voice/03.wav",
+      "from": 440,
+      "frames": 63
+    },
+    {
+      "file": "voice/04.wav",
+      "from": 540,
+      "frames": 44
+    },
+    {
+      "file": "voice/05.wav",
+      "from": 616,
+      "frames": 88
+    },
+    {
+      "file": "voice/06.wav",
+      "from": 706,
+      "frames": 71
+    },
+    {
+      "file": "voice/07.wav",
+      "from": 785,
+      "frames": 92
+    },
+    {
+      "file": "voice/08.wav",
+      "from": 900,
+      "frames": 75
+    },
+    {
+      "file": "voice/09.wav",
+      "from": 1035,
+      "frames": 64
+    },
+    {
+      "file": "voice/10.wav",
+      "from": 1126,
+      "frames": 101
+    },
+    {
+      "file": "voice/11.wav",
+      "from": 1290,
+      "frames": 98
+    },
+    {
+      "file": "voice/12.wav",
+      "from": 1408,
+      "frames": 159
+    }
+  ]
+}

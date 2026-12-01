@@ -37,6 +37,25 @@
       </div>
     </section>
 
+    <!-- 紹介動画（YouTubeショートなので縦長） -->
+    <section v-if="site.youtubeId" id="video" class="kp-section">
+      <div class="kp-wrap kp-video-inner">
+        <p class="kp-label">MOVIE</p>
+        <h2 class="kp-title">1分でわかる、キキガキ</h2>
+        <div class="kp-video">
+          <iframe
+            :src="`https://www.youtube-nocookie.com/embed/${site.youtubeId}?rel=0&playsinline=1`"
+            title="キキガキの紹介動画"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          />
+        </div>
+        <p class="kp-note">※ 動画の画面は架空の例です。AIがまとめる待ち時間は短くしています。</p>
+      </div>
+    </section>
+
     <!-- こんな方に -->
     <section id="for" class="kp-section kp-section-tint">
       <div class="kp-wrap">
@@ -86,15 +105,30 @@
       <div class="kp-wrap">
         <p class="kp-label">HOW IT WORKS</p>
         <h2 class="kp-title">とにかくシンプル。使い方に迷いません</h2>
-        <ol class="kp-flow">
+        <!-- 画面の見本はスマホが既定。タブでパソコンの画面に切り替える -->
+        <div class="kp-device-tabs" role="tablist" aria-label="画面の見本">
+          <button
+            v-for="d in devices"
+            :key="d.key"
+            type="button"
+            role="tab"
+            class="kp-device-tab"
+            :class="{ 'is-on': device === d.key }"
+            :aria-selected="device === d.key"
+            @click="device = d.key"
+          >
+            <span aria-hidden="true">{{ d.icon }}</span>{{ d.label }}
+          </button>
+        </div>
+        <ol class="kp-flow" :class="{ 'kp-flow--sp': device === 'sp' }">
           <li v-for="(s, i) in steps" :key="s.title" class="kp-flow-item">
             <div class="kp-flow-text">
               <span class="kp-flow-num kp-num">{{ i + 1 }}</span>
               <h3>{{ s.title }}</h3>
               <p>{{ s.body }}</p>
             </div>
-            <button type="button" class="kp-flow-imgbtn" :aria-label="`${s.alt}（クリックで拡大）`" @click="zoom = s">
-              <img class="kp-flow-img" :src="s.img" :alt="s.alt" loading="lazy" />
+            <button type="button" class="kp-flow-imgbtn" :aria-label="`${s.alt}（クリックで拡大）`" @click="openZoom(s)">
+              <img class="kp-flow-img" :src="device === 'sp' ? s.spImg : s.img" :alt="s.alt" loading="lazy" />
               <span class="kp-flow-zoom" aria-hidden="true">🔍 拡大</span>
             </button>
           </li>
@@ -158,7 +192,7 @@
     </section>
 
     <!-- 画像の拡大表示 -->
-    <div v-if="zoom" class="kp-lightbox" role="dialog" aria-modal="true" :aria-label="zoom.alt" @click="zoom = null">
+    <div v-if="zoom" class="kp-lightbox" :class="{ 'kp-lightbox--tall': zoom.tall }" role="dialog" aria-modal="true" :aria-label="zoom.alt" @click="zoom = null">
       <button type="button" class="kp-lightbox-close" aria-label="閉じる" @click="zoom = null">×</button>
       <img :src="zoom.img" :alt="zoom.alt" @click.stop />
     </div>
@@ -200,12 +234,26 @@ useHead({
 const heroNote = '毎月、一定の範囲までは無料。たくさん使いたい方は月額490円（税込）です。'
 
 const isMenuOpen = ref(false)
-const zoom = ref<{ img: string, alt: string } | null>(null)
+const zoom = ref<{ img: string, alt: string, tall: boolean } | null>(null)
+
+// 使い方の画面の見本。既定はスマホ（使う人の多くはスマホのため）
+type Device = 'sp' | 'pc'
+const devices: { key: Device, label: string, icon: string }[] = [
+  { key: 'sp', label: 'スマホ', icon: '📱' },
+  { key: 'pc', label: 'パソコン', icon: '💻' },
+]
+const device = ref<Device>('sp')
+// スマホの見本は縦に長いので、拡大したときは画面の高さに縮めず、スクロールで見せる
+function openZoom(s: (typeof steps)[number]) {
+  const sp = device.value === 'sp'
+  zoom.value = { img: sp ? s.spImg : s.img, alt: s.alt, tall: sp }
+}
 onMounted(() => {
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') zoom.value = null })
 })
 
 const navItems = [
+  ...(site.youtubeId ? [{ href: '#video', label: '動画' }] : []),
   { href: '#for', label: 'こんな方に' },
   { href: '#voice', label: 'お客様の声' },
   { href: '#how', label: '使い方' },
@@ -264,11 +312,12 @@ const people = [
   },
 ]
 
+// img＝パソコンの画面、spImg＝スマホの画面（390px幅で撮って2倍で書き出し。本体の見た目を変えたら撮り直す）
 const steps = [
-  { title: '文字起こしを貼る', body: '文字起こしのテキストやファイル（txt・Word・PDF）をえらぶか、そのまま貼り付けます。あとは「議事録を作る」を押すだけです。', img: '/images/step1-paste.png', alt: 'テキストを貼り付けて「このテキストから議事録を作る」を押す画面' },
-  { title: '一枚にまとまる', body: '決まったこと・やること・話し合った内容が、読みやすい記録になります。内容は自分で直せます。', img: '/images/step2-record.png', alt: '概要・決まったこと・やること・話し合ったことが一枚にまとまった議事録の画面' },
-  { title: 'PDFで見る・残す', body: '「PDF」ボタンを押すだけで、A4横1枚のPDFにして保存できます。Googleドライブにも保存できます。', img: '/images/step3-pdf.png', alt: '議事録がA4横1枚のPDFになった様子' },
-  { title: '一覧で見返す・タグで絞り込む', body: 'これまでの議事録は日付順の一覧に並びます。タグを付けておけば、ワンタップで絞り込めます。', img: '/images/step4-list.png', alt: 'タグの絞り込みと、日付順に並ぶ議事録の一覧' },
+  { title: '文字起こしを貼る', body: '文字起こしのテキストやファイル（txt・Word・PDF）をえらぶか、そのまま貼り付けます。あとは「議事録を作る」を押すだけです。', img: '/images/step1-paste.png', spImg: '/images/sp-step1-paste.jpg', alt: 'テキストを貼り付けて「このテキストから議事録を作る」を押す画面' },
+  { title: '一枚にまとまる', body: '決まったこと・やること・話し合った内容が、読みやすい記録になります。内容は自分で直せます。', img: '/images/step2-record.png', spImg: '/images/sp-step2-record.jpg', alt: '概要・決まったこと・やること・話し合ったことが一枚にまとまった議事録の画面' },
+  { title: 'PDFで見る・残す', body: '「PDF」ボタンを押すだけで、A4横1枚のPDFにして保存できます。Googleドライブにも保存できます。', img: '/images/step3-pdf.png', spImg: '/images/sp-step3-pdf.jpg', alt: '議事録がA4横1枚のPDFになった様子' },
+  { title: '一覧で見返す・タグで絞り込む', body: 'これまでの議事録は日付順の一覧に並びます。タグを付けておけば、ワンタップで絞り込めます。', img: '/images/step4-list.png', spImg: '/images/sp-step4-list.jpg', alt: 'タグの絞り込みと、日付順に並ぶ議事録の一覧' },
 ]
 
 const strengths = [

@@ -69,6 +69,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .kp-hero-sub { margin: 28px auto 36px; color: var(--kp-ink-sub); font-size: 18px; }
 .kp-hero-note { margin-top: 18px; font-size: 14px; color: var(--kp-ink-sub); }
 
+/* 紹介動画（縦長 9:16）。PCでは画面の高さに収まる幅にする */
+.kp-video-inner { text-align: center; }
+.kp-video { width: 100%; max-width: min(360px, calc((100vh - 120px) * 9 / 16)); min-width: 240px; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: var(--kp-radius); overflow: hidden; background: #000; box-shadow: 0 10px 34px rgba(20, 60, 120, 0.18); }
+.kp-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
 /* セクション共通 */
 .kp-section { padding: 84px 0; }
 .kp-section-tint { background: var(--kp-paper); }
@@ -144,12 +149,28 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   .kp-nav-cta { margin-top: 16px; }
 }
 
+/* 使い方：スマホ／パソコンの切り替え */
+.kp-device-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 24px; background: #fff; border: 1px solid var(--kp-line); border-radius: 999px; box-shadow: var(--kp-shadow); }
+.kp-device-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; border: 0; border-radius: 999px; background: none; color: var(--kp-ink-sub); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.kp-device-tab:hover { color: var(--kp-blue); }
+.kp-device-tab.is-on { background: var(--kp-blue); color: #fff; }
+/* スマホの見本は縦長なので、幅を絞って画面の中央に置く */
+.kp-flow--sp .kp-flow-item { grid-template-columns: 1fr 1fr; }
+.kp-flow--sp .kp-flow-imgbtn { max-width: 280px; margin: 0 auto; }
+.kp-flow--sp .kp-flow-img { border-radius: 18px; }
+@media (max-width: 760px) {
+  .kp-flow--sp .kp-flow-item { grid-template-columns: 1fr; }
+  .kp-flow--sp .kp-flow-imgbtn { max-width: 300px; }
+}
+
 /* 画像：クリックで拡大 */
 .kp-flow-imgbtn { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; font: inherit; }
 .kp-flow-zoom { position: absolute; right: 10px; bottom: 10px; background: rgba(31, 42, 55, 0.82); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
 .kp-flow-imgbtn:hover .kp-flow-img { box-shadow: 0 6px 22px rgba(20, 60, 120, 0.22); }
 .kp-lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(15, 25, 40, 0.88); display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; cursor: zoom-out; }
 .kp-lightbox img { max-width: min(1280px, 100%); max-height: 100%; width: auto; height: auto; border-radius: 8px; background: #fff; cursor: default; }
+.kp-lightbox--tall { align-items: flex-start; }
+.kp-lightbox--tall img { max-width: min(420px, 100%); max-height: none; }
 .kp-lightbox-close { position: fixed; top: 14px; right: 18px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fff; color: var(--kp-ink); font-size: 28px; line-height: 1; cursor: pointer; }
 
 /* お客様の声 */

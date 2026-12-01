@@ -252,6 +252,9 @@ const SCENES = [
   [End, 150],
 ]
 export const DURATION = SCENES.reduce((n, [, d]) => n + d, 0)
+// ナレーション版は、台詞に合わせて冒頭と締めを伸ばす（秒数は narration.mjs の EXTRA）
+export const NARRATION_DURATION = DURATION + voice.extra.title + voice.extra.end
+const withExtra = (Scene, d) => d + (Scene === Title ? voice.extra.title : Scene === End ? voice.extra.end : 0)
 
 const Fade = ({ length, last, children }) => {
   const f = useCurrentFrame()
@@ -259,16 +262,23 @@ const Fade = ({ length, last, children }) => {
   return <AbsoluteFill style={{ opacity: fade(f, 0, 7) * out }}>{children}</AbsoluteFill>
 }
 
-export const Video = ({ narration = false }) => {
+// 曲は最初と最後だけ少しずつ上げ下げする（大きさは bgm.mjs でそろえてある）
+const Bgm = ({ length }) => (
+  <Audio src={staticFile('bgm.wav')} volume={(f) => interpolate(f, [0, 20, length - 75, length - 3], [0, 1, 1, 0], clamp)} />
+)
+
+export const Video = ({ narration = false, bgm = false }) => {
   let from = 0
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, #ffffff 0%, ${C.bg} 45%, #dce9f9 100%)`, fontFamily }}>
-      {narration && voice.map((v) => (
+      {bgm && <Bgm length={narration ? NARRATION_DURATION : DURATION} />}
+      {narration && voice.lines.map((v) => (
         <Sequence key={v.file} from={v.from} durationInFrames={v.frames}>
           <Audio src={staticFile(v.file)} />
         </Sequence>
       ))}
-      {SCENES.map(([Scene, length], i) => {
+      {SCENES.map(([Scene, base], i) => {
+        const length = narration ? withExtra(Scene, base) : base
         const start = from
         from += length
         return (
