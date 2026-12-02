@@ -412,15 +412,13 @@ onMounted(async () => {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* 補足は2行まで（全文は議事録を開いて読む） */
+/* 補足・話した中身も省略せず全文を出す（本人の指示 2026-12-02） */
 .kk-star-note {
   font-size: 13px;
   color: var(--kk-ink-soft);
   line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .kk-star-meta {
   display: flex;
