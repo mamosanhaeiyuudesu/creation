@@ -131,6 +131,8 @@ export interface MinutesPoint {
   content: string
   /** 補足（言い方の但し書きなど）。無ければ空文字 */
   note: string
+  /** お気に入り（★）。付いているときだけ true を持つ（決まったこと・話し合ったこと／話の内容だけが使う。utils/stars.ts） */
+  starred?: boolean
 }
 
 /** やること（タスク）の1件 */
@@ -141,6 +143,8 @@ export interface TaskItem {
   due: string
   /** 確定した期限（YYYY-MM-DD）。確定できないときは空文字 */
   dueDate: string
+  /** お気に入り（★）。付いているときだけ true を持つ */
+  starred?: boolean
 }
 
 /** 次の予定の1件 */

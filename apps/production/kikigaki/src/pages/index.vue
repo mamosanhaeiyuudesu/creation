@@ -193,7 +193,15 @@
         </div>
       </BottomSheet>
 
-      <section v-if="!recordsLoaded || records.length" class="kk-card kk-list mt-4">
+      <!-- お気に入り（★を付けた項目をまとめて見る画面）への入口。スマホには左メニューが無いので、一覧の上に置く -->
+      <NuxtLink v-if="recordsLoaded && records.length" to="/stars" class="kk-card kk-stars-entry mt-4">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>
+        お気に入り
+        <span class="kk-stars-entry-count">{{ starCount ? `${starCount}件` : '' }}</span>
+        <svg class="kk-stars-entry-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </NuxtLink>
+
+      <section v-if="!recordsLoaded || records.length" class="kk-card kk-list" :class="recordsLoaded && records.length ? 'mt-2' : 'mt-4'">
         <div class="kk-list-head">
           <h2 class="kk-h2 m-0">これまでの議事録</h2>
           <span v-if="records.length" class="kk-note">
@@ -416,6 +424,7 @@ const landed = useState<boolean>('kk-landed', () => false)
 const redirecting = ref(false)
 /** 一覧を読み、開いた直後なら最新の議事録へ移る（ログインの確認は後から終わることがあるので、両方の入口から呼ぶ） */
 async function loadAndLand() {
+  ensureStars()
   await loadRecords()
   await openNewestIfLanding()
   redirecting.value = false
@@ -425,6 +434,9 @@ async function openNewestIfLanding() {
   const newest = [...sharedRecords.value].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
   if (newest) await router.replace(`/records/${newest.id}`)
 }
+
+// ── お気に入り（★）の件数（入口に出す） ──
+const { count: starCount, ensure: ensureStars, touched: touchStars, reset: resetStars } = useStars()
 
 // ── タグで絞り込む ──
 const { version: tagsVersion, load: loadTags } = useTags()
@@ -547,8 +559,9 @@ async function removeRow() {
   try {
     await authedFetch(`/api/records/${r.id}`, { method: 'DELETE' })
     removeLocal(r.id)
-    // 左メニューのタグの件数を合わせる
+    // 左メニューのタグ・お気に入りの件数を合わせる
     loadTags().catch(() => {})
+    touchStars()
     savedMessage.value = `「${r.title || '議事録'}」を消しました。`
     pendingDelete.value = null
   } catch (e) {
@@ -646,6 +659,7 @@ async function resume() {
 async function onErased() {
   withdrawn.value = null
   resetRecords()
+  resetStars()
   await router.push('/')
 }
 
@@ -668,6 +682,7 @@ watch(isLoggedIn, async (v) => {
   if (v) await loadAndLand()
   else {
     resetRecords()
+    resetStars()
     withdrawn.value = null
   }
 })
@@ -793,6 +808,44 @@ onUnmounted(() => wideQuery?.removeEventListener('change', onWideChange))
   font-size: 11.5px;
   color: var(--kk-ink-faint);
   line-height: 1.5;
+}
+
+/* お気に入りへの入口（スマホのホームだけ。PCは左メニューにある） */
+.kk-stars-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kk-ink);
+  text-decoration: none;
+}
+.kk-stars-entry svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: var(--kk-star);
+  stroke: var(--kk-star);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.kk-stars-entry-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--kk-ink-faint);
+}
+.kk-stars-entry .kk-stars-entry-go {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--kk-ink-faint);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.kk-stars-entry:hover {
+  background: var(--kk-star-soft);
 }
 
 /* 一覧（表形式。1行を低くして一度にたくさん見えるようにする） */

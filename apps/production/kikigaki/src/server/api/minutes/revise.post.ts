@@ -9,6 +9,7 @@ import { getRecord } from '~/server/utils/minutes'
 import { reviseMinutes } from '~/server/utils/minutes-ai'
 import { normalizeMinutes } from '~/server/utils/minutes'
 import type { Minutes } from '~/types/minutes'
+import { carryStars } from '~/utils/stars'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -32,6 +33,8 @@ export default defineEventHandler(async (event) => {
   const revised = await reviseMinutes(event, current, record.transcript, instruction)
   // タグは AI に渡していない（整理の印で、指示の対象外）。直した結果に元のタグを引き継ぐ
   revised.tags = current.tags
+  // ★も AI に渡していない。直す前の★を、文章がいちばん似ている項目に付け直す（見つからなかった数を画面で知らせる）
+  const { minutes, lost } = carryStars(current, revised)
 
-  return { minutes: revised }
+  return { minutes, lostStars: lost }
 })

@@ -81,6 +81,16 @@ CREATE TABLE IF NOT EXISTS record_tags (
 
 CREATE INDEX IF NOT EXISTS idx_record_tags_user ON record_tags (user_id);
 
+-- お気に入り（★）の写し（お気に入りの一覧用）。正は議事録本体 minutes の各項目の starred で、
+-- 議事録を保存するたびにここを作り直す。items は★の付いた項目の配列（utils/stars.ts の StarItem）を暗号化したもの（2026-12-02）。
+CREATE TABLE IF NOT EXISTS record_stars (
+  record_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  items TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_record_stars_user ON record_stars (user_id);
+
 -- 「AIで直す」を使った回数（議事録1件ごと）。直すたびに会議の全文をAIへ送るので上限を設けている。
 CREATE TABLE IF NOT EXISTS record_revisions (
   record_id TEXT PRIMARY KEY,

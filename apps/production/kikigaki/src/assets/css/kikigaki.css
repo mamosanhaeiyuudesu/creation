@@ -40,6 +40,9 @@
   --kk-danger-line: #f0c2c2;
   --kk-accent-line: #c5dbf5;
   --kk-mark: #fff1b8;
+  /* お気に入り（★）。主役ボタンと同じオレンジ系。行の色はそれより淡く（入力欄の白と見分けがつく程度） */
+  --kk-star: #f08c1e;
+  --kk-star-soft: #fff8ef;
   color-scheme: light;
 }
 
@@ -71,6 +74,8 @@
   --kk-danger-line: #6b2f35;
   --kk-accent-line: #2f4d70;
   --kk-mark: #5c4d12;
+  --kk-star: #f7a24a;
+  --kk-star-soft: #2b2318;
   color-scheme: dark;
 }
 

@@ -2,6 +2,13 @@
   <!-- PCの左メニューの議事録の一覧。会議の日の新しい順で、月ごとに見出しを入れる（スマホのホームの一覧と同じ並び）。
        PDF・ドライブ・削除は、行にマウスを乗せると出る「⋯」のメニューから（左メニューはPCだけなので、乗せたときだけ出せばよい） -->
   <div class="kk-sl">
+    <!-- お気に入り（★を付けた項目をまとめて見る画面）への入口。0件でも出す（☆の使い方は開いた先に書いてある） -->
+    <NuxtLink to="/stars" class="kk-sl-stars" :class="{ 'is-active': route.path === '/stars' }">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg>
+      お気に入り
+      <span v-if="starCount" class="kk-sl-stars-count">{{ starCount }}</span>
+    </NuxtLink>
+
     <!-- タグで絞り込む（ホームの絞り込みとは別。左の一覧だけに効く） -->
     <div v-if="tagCounts.length" class="kk-sl-tags" role="group" aria-label="タグで絞り込む">
       <button type="button" class="kk-sl-tag" :class="{ 'is-on': !tag }" @click="tag = ''">すべて</button>
@@ -107,6 +114,7 @@ const router = useRouter()
 const { isLoggedIn, authedFetch } = useAuth()
 const { records, loading, ensure, load, removeLocal } = useRecordList()
 const { version: tagsVersion, load: loadTags } = useTags()
+const { count: starCount, ensure: ensureStars, touched: touchStars } = useStars()
 const { connected: driveConnected, ensureToken, uploadPdf } = useDrive()
 
 const tag = ref('')
@@ -142,7 +150,9 @@ watch(
 
 // 読み込みは一度だけ（ホームが先に読んでいれば、それを使う）。退会中の人は読めないが、ここでは何も出さない
 async function ensureLoaded() {
-  if (isLoggedIn.value) await ensure().catch(() => {})
+  if (!isLoggedIn.value) return
+  ensureStars()
+  await ensure().catch(() => {})
 }
 onMounted(ensureLoaded)
 watch(isLoggedIn, ensureLoaded)
@@ -246,6 +256,7 @@ async function removeRecord() {
   try {
     await authedFetch(`/api/records/${r.id}`, { method: 'DELETE' })
     removeLocal(r.id)
+    touchStars()
     loadTags().catch(() => {})
     pendingDelete.value = null
     notify(`「${r.title || '議事録'}」を消しました。`)
@@ -260,6 +271,41 @@ async function removeRecord() {
 </script>
 
 <style scoped>
+.kk-sl-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0.25rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kk-ink-soft);
+  text-decoration: none;
+}
+.kk-sl-stars svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: var(--kk-star);
+  stroke: var(--kk-star);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.kk-sl-stars:hover {
+  background: var(--kk-star-soft);
+  color: var(--kk-ink);
+}
+.kk-sl-stars.is-active {
+  background: var(--kk-star-soft);
+  color: var(--kk-ink);
+}
+.kk-sl-stars-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--kk-ink-faint);
+}
 .kk-sl {
   flex: 1;
   min-width: 0;

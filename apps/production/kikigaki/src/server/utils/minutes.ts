@@ -9,6 +9,7 @@ import { requireDb, ensureTables } from '~/server/utils/db'
 import { encryptText, decryptText } from '~/server/utils/encrypt'
 import { emptyMinutes, normalizeLayout, normalizeMode, normalizeOnePage } from '~/types/minutes'
 import { normalizeTags } from '~/utils/tags'
+import { collectStars, type StarGroup, type StarItem } from '~/utils/stars'
 import type {
   EventItem,
   Minutes,
@@ -47,9 +48,15 @@ function normalizeDateTime(v: unknown): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''
 }
 
-function normalizePoints(v: unknown): MinutesPoint[] {
+/** ★は true のときだけ持たせる（付いていない項目の JSON に starred: false を増やさない） */
+function star(v: unknown): { starred?: true } {
+  return v === true ? { starred: true } : {}
+}
+
+/** starrable: ★を付けられる欄か（決まったこと・話し合ったこと／話の内容）。それ以外の欄では★を落とす */
+function normalizePoints(v: unknown, starrable = false): MinutesPoint[] {
   return arr(v)
-    .map((p) => ({ content: str(p?.content), note: str(p?.note) }))
+    .map((p) => ({ content: str(p?.content), note: str(p?.note), ...(starrable ? star(p?.starred) : {}) }))
     .filter((p) => p.content)
 }
 
@@ -60,6 +67,7 @@ function normalizeTasks(v: unknown): TaskItem[] {
       task: str(t?.task),
       due: str(t?.due),
       dueDate: normalizeDate(t?.dueDate ?? t?.due_date),
+      ...star(t?.starred),
     }))
     .filter((t) => t.task)
 }
@@ -97,10 +105,10 @@ export function normalizeMinutes(raw: any): Minutes {
     date: normalizeDate(raw.date),
     participants: normalizeParticipants(raw.participants),
     summary: str(raw.summary),
-    decisions: normalizePoints(raw.decisions),
+    decisions: normalizePoints(raw.decisions, true),
     discussions: normalizePoints(raw.discussions),
     keyMessages: normalizePoints(raw.keyMessages ?? raw.key_messages),
-    topics: normalizePoints(raw.topics),
+    topics: normalizePoints(raw.topics, true),
     taskCandidates: normalizeTasks(raw.taskCandidates ?? raw.task_candidates),
     eventCandidates: normalizeEvents(raw.eventCandidates ?? raw.event_candidates),
     unclearPoints: arr(raw.unclearPoints ?? raw.unclear_points).map(str).filter(Boolean),
@@ -142,6 +150,18 @@ export async function tagsStatement(db: any, event: H3Event, userId: string, rec
        ON CONFLICT (record_id) DO UPDATE SET tags = excluded.tags`
     )
     .bind(recordId, userId, await encryptText(event, JSON.stringify(tags)))
+}
+
+/** お気に入り（★）の写しの行を書く文（batch に入れて使う）。★が無ければ行ごと消す */
+export async function starsStatement(db: any, event: H3Event, userId: string, recordId: string, minutes: Minutes) {
+  const items = collectStars(minutes)
+  if (!items.length) return db.prepare('DELETE FROM record_stars WHERE record_id = ? AND user_id = ?').bind(recordId, userId)
+  return db
+    .prepare(
+      `INSERT INTO record_stars (record_id, user_id, items) VALUES (?, ?, ?)
+       ON CONFLICT (record_id) DO UPDATE SET items = excluded.items`
+    )
+    .bind(recordId, userId, await encryptText(event, JSON.stringify(items)))
 }
 
 /** 一覧に出す行だけ（文字起こし・議事録本文は読まない＝復号の手間を省く） */
@@ -278,8 +298,13 @@ export async function updateRecordMinutes(
     )
     .run()
   const saved = (res?.meta?.changes ?? 0) > 0
-  // 本人の議事録が書き換えられたときだけ、一覧用のタグも揃える（他人のIDでタグの行を作らない）
-  if (saved) await (await tagsStatement(db, event, userId, id, minutes.tags)).run()
+  // 本人の議事録が書き換えられたときだけ、一覧用のタグと★の写しも揃える（他人のIDで行を作らない）
+  if (saved) {
+    await db.batch([
+      await tagsStatement(db, event, userId, id, minutes.tags),
+      await starsStatement(db, event, userId, id, minutes),
+    ])
+  }
   return saved
 }
 
@@ -333,6 +358,50 @@ export async function deleteRecord(event: H3Event, userId: string, id: string): 
   const [res] = await db.batch([
     db.prepare('DELETE FROM records WHERE id = ? AND user_id = ?').bind(id, userId),
     db.prepare('DELETE FROM record_tags WHERE record_id = ? AND user_id = ?').bind(id, userId),
+    db.prepare('DELETE FROM record_stars WHERE record_id = ? AND user_id = ?').bind(id, userId),
   ])
   return (res?.meta?.changes ?? 0) > 0
+}
+
+/**
+ * お気に入り（★）の一覧。議事録ごとにまとめて返す（並べ方は画面で決める）。
+ * 議事録本体（minutes）は復号せず、写しの表（record_stars）だけを読む。
+ * タグは議事録のタグ（record_tags）を使う＝★の項目ごとのタグは持たない。
+ */
+export async function listStars(event: H3Event, userId: string): Promise<StarGroup[]> {
+  const db = requireDb(event)
+  await ensureTables(db)
+  const res = await db
+    .prepare(
+      `SELECT s.record_id, s.items, r.title, r.meeting_date, r.mode, r.created_at, COALESCE(t.tags, '') AS tags
+       FROM record_stars s
+       JOIN records r ON r.id = s.record_id AND r.user_id = s.user_id
+       LEFT JOIN record_tags t ON t.record_id = s.record_id
+       WHERE s.user_id = ?`
+    )
+    .bind(userId)
+    .all()
+  const rows: { record_id: string; items: string; title: string; meeting_date: string; mode: string; created_at: string; tags: string }[] =
+    res?.results ?? []
+  const groups = await Promise.all(
+    rows.map(async (row) => {
+      let items: StarItem[] = []
+      try {
+        const parsed = JSON.parse(await decryptText(event, row.items ?? ''))
+        items = Array.isArray(parsed) ? parsed : []
+      } catch {
+        items = []
+      }
+      return {
+        recordId: row.record_id,
+        title: await decryptText(event, row.title ?? ''),
+        date: row.meeting_date ?? '',
+        createdAt: row.created_at ?? '',
+        mode: normalizeMode(row.mode),
+        tags: await decryptTags(event, row.tags),
+        items,
+      }
+    })
+  )
+  return groups.filter((g) => g.items.length)
 }

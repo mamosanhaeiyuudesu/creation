@@ -13,6 +13,7 @@ import { normalizeMinutes } from '~/server/utils/minutes'
 import { jstToday } from '~/utils/formatDate'
 import { countTranscriptChars, talkMaxTopics, talkTargetChars } from '~/types/minutes'
 import type { Minutes, MinutesLayout, MinutesMode } from '~/types/minutes'
+import { stripStars } from '~/utils/stars'
 
 // 聞き取りの目標は最大6000字。少し書きすぎても途中で切れて作成に失敗しないよう、余裕を持たせる
 const MAX_TOKENS = 12000
@@ -364,7 +365,8 @@ function fromAiJson(parsed: any, mode: MinutesMode, layout: MinutesLayout, onePa
     if (layout === 1) m.topics = []
     else m.eventCandidates = []
   }
-  return m
+  // ★（お気に入り）は人が付ける印。AIが返してきても受け取らない（AIで修正のあとは呼ぶ側で付け直す）
+  return stripStars(m)
 }
 
 /** AIの応答がJSONとして読めなかったときの案内（利用者が次に取れる行動を書く） */
@@ -408,7 +410,8 @@ export async function reviseMinutes(
   transcript: string,
   instruction: string
 ): Promise<Minutes> {
-  const currentJson = JSON.stringify(toAiJson(minutes))
+  // ★はAIに見せない（指示の対象外。直したあとに revise.post.ts で付け直す）
+  const currentJson = JSON.stringify(toAiJson(stripStars(minutes)))
 
   const raw = await callClaudeText(event, {
     system: buildReviseSystemPrompt(minutes.mode, minutes.layout, jstToday()),

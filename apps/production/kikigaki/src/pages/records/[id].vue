@@ -232,10 +232,27 @@
 
             <p v-if="!group.items.length" class="kk-empty">見つかりませんでした。</p>
             <ul v-else class="kk-items">
-              <li v-for="(item, i) in group.items" :key="i" class="kk-item">
-                <!-- 番号と削除は左の細い列に置く（右側を空けて、スマホで本文の幅を取るため） -->
+              <li
+                v-for="(item, i) in group.items"
+                :id="starrable(group.key) ? `kk-star-${group.key}-${i}` : undefined"
+                :key="i"
+                class="kk-item"
+                :class="{ 'is-starred': item.starred, 'is-flash': flashKey === `${group.key}-${i}` }"
+              >
+                <!-- 番号と削除は左の細い列に置く（右側を空けて、スマホで本文の幅を取るため）。
+                     ★（お気に入り）は番号のすぐ下。削除はいちばん下のまま（押し間違えないよう離しておく） -->
                 <div class="kk-item-side">
                   <span class="kk-num">{{ i + 1 }}</span>
+                  <button
+                    v-if="starrable(group.key)"
+                    type="button"
+                    class="kk-row-star"
+                    :class="{ 'is-on': item.starred }"
+                    :aria-pressed="!!item.starred"
+                    :aria-label="item.starred ? 'お気に入りから外す' : 'お気に入りに入れる'"
+                    :title="item.starred ? 'お気に入りから外す' : 'お気に入りに入れる'"
+                    @click="toggleStar(item)"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg></button>
                   <button type="button" class="kk-row-del" aria-label="この行を削除" title="削除" @click="askRemoveRow(group.items, i)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
                 </div>
                 <div class="kk-item-body">
@@ -306,10 +323,25 @@
 
               <p v-if="!minutes.taskCandidates.length" class="kk-empty">見つかりませんでした。</p>
               <ul v-else class="kk-items">
-                <li v-for="(task, i) in minutes.taskCandidates" :key="i" class="kk-item">
-                  <!-- 番号と削除は左の細い列に置く（右側を空けて、スマホで本文の幅を取るため） -->
+                <li
+                  v-for="(task, i) in minutes.taskCandidates"
+                  :id="`kk-star-taskCandidates-${i}`"
+                  :key="i"
+                  class="kk-item"
+                  :class="{ 'is-starred': task.starred, 'is-flash': flashKey === `taskCandidates-${i}` }"
+                >
+                  <!-- 番号と削除は左の細い列に置く（右側を空けて、スマホで本文の幅を取るため）。★は番号のすぐ下 -->
                   <div class="kk-item-side">
                     <span class="kk-num">{{ i + 1 }}</span>
+                    <button
+                      type="button"
+                      class="kk-row-star"
+                      :class="{ 'is-on': task.starred }"
+                      :aria-pressed="!!task.starred"
+                      :aria-label="task.starred ? 'お気に入りから外す' : 'お気に入りに入れる'"
+                      :title="task.starred ? 'お気に入りから外す' : 'お気に入りに入れる'"
+                      @click="toggleStar(task)"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></svg></button>
                     <button type="button" class="kk-row-del" aria-label="この行を削除" title="削除" @click="askRemoveRow(minutes.taskCandidates, i)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
                   </div>
                   <div class="kk-item-body">
@@ -404,6 +436,7 @@ import { apiMessage } from '~/utils/apiMessage'
 import { minutesLabel, recordName, type LabelKey } from '~/config/minutesLabels'
 import { emptyMinutes, hasTasksSection, isCurrentLayout, isLegacyMeeting } from '~/types/minutes'
 import type { EventItem, Minutes, MinutesRecord, SectionKind } from '~/types/minutes'
+import { starSignature } from '~/utils/stars'
 import type MinutesPdfMakerType from '~/components/MinutesPdfMaker.vue'
 import type MinutesSectionPdfType from '~/components/MinutesSectionPdf.vue'
 
@@ -421,6 +454,9 @@ const { tags: allTags, version: tagsVersion, load: loadTags, touched: touchTags 
 const tagSuggestions = computed(() => allTags.value.map((t) => t.tag))
 /** 最後に保存したときのタグ（保存でタグが変わったかを見るため） */
 const savedTags = ref<string[]>([])
+// お気に入り（★）。保存で★が変わったら、左メニュー・ホームの件数を合わせる
+const { touched: touchStars } = useStars()
+let savedStars = ''
 
 const id = computed(() => String(route.params.id ?? ''))
 const record = ref<MinutesRecord | null>(null)
@@ -725,6 +761,43 @@ function onPersonEnter(e: KeyboardEvent) {
 }
 
 
+// ── お気に入り（★） ──
+/** ★を付けられる欄か（決まったこと・話し合ったこと／話の内容。古い版だけの欄には付けない） */
+function starrable(key: SectionKind): boolean {
+  return key === 'decisions' || key === 'topics'
+}
+
+/** ★を付け外しして、待たずに保存する（押した直後に画面を移っても★が残るように） */
+function toggleStar(item: { starred?: boolean }) {
+  if (item.starred) delete item.starred
+  else item.starred = true
+  flushSave()
+}
+
+/** 保存で★が変わったら、お気に入りの件数を読み直す */
+function syncSavedStars(m: Minutes) {
+  const sig = starSignature(m)
+  if (sig === savedStars) return
+  savedStars = sig
+  touchStars()
+}
+
+/** お気に入りの画面から来たとき（?star=欄-番号）は、その項目まで動かして一瞬光らせる */
+const flashKey = ref('')
+function revealStar() {
+  const key = String(route.query.star ?? '')
+  if (!/^(decisions|topics|taskCandidates)-\d+$/.test(key)) return
+  nextTick(() => {
+    const el = document.getElementById(`kk-star-${key}`)
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    flashKey.value = key
+    setTimeout(() => {
+      if (flashKey.value === key) flashKey.value = ''
+    }, 1600)
+  })
+}
+
 function addTask() {
   minutes.taskCandidates.push({ assignee: '', task: '', due: '', dueDate: '' })
 }
@@ -753,6 +826,7 @@ async function load() {
     record.value = res.record
     applyMinutes(res.record.minutes)
     savedTags.value = [...res.record.minutes.tags]
+    savedStars = starSignature(res.record.minutes)
     markSaved()
     lastSavedAt.value = ''
   } catch (e) {
@@ -783,6 +857,7 @@ async function saveMinutes(): Promise<void> {
   applyMinutes(res.minutes)
   markSaved()
   syncSavedTags(res.minutes.tags)
+  syncSavedStars(res.minutes)
 }
 
 // ── 自動保存 ───────────────────────────────────────────
@@ -860,6 +935,7 @@ async function autoSave(): Promise<boolean> {
     lastSavedJson = json
     lastSavedAt.value = nowLabel()
     syncSavedTags(res.minutes.tags)
+    syncSavedStars(res.minutes)
     // 保存している間にまた直していたら、もう一度
     if (snapshot() !== json) {
       autoState.value = 'dirty'
@@ -940,7 +1016,7 @@ async function runRevise() {
   revising.value = true
   const before: Minutes = JSON.parse(snapshot())
   try {
-    const res = await authedFetch<{ minutes: Minutes }>('/api/minutes/revise', {
+    const res = await authedFetch<{ minutes: Minutes; lostStars?: number }>('/api/minutes/revise', {
       method: 'POST',
       body: { id: id.value, minutes: before, instruction },
     })
@@ -955,6 +1031,8 @@ async function runRevise() {
     savedMessage.value = solved
       ? `AIが直しました。判断しきれなかったところが${solved}つ解消しました。`
       : 'AIが直しました。内容を確かめてください（自動で保存されます）。'
+    // AIは★を知らないので、直したあとで似た項目に付け直している。見つからなかった★は外れる
+    if (res.lostStars) savedMessage.value += `★が${res.lostStars}つ外れました（直した項目が大きく変わったため）。必要なら付け直してください。`
   } catch (e) {
     errorMessage.value = apiMessage(e, 'AIが直せませんでした。もう一度お試しください。')
   }
@@ -980,6 +1058,7 @@ async function remove() {
   try {
     await authedFetch(`/api/records/${id.value}`, { method: 'DELETE' })
     removeLocal(id.value)
+    if (savedStars) touchStars()
     await router.push('/')
   } catch (e) {
     errorMessage.value = apiMessage(e, '消せませんでした。もう一度お試しください。')
@@ -1088,7 +1167,10 @@ onMounted(async () => {
   }
   await load()
   loadTags().catch(() => {})
+  revealStar()
 })
+// 同じ議事録を開いたまま、お気に入りから別の項目を選んだとき
+watch(() => route.query.star, revealStar)
 
 onUnmounted(() => {
   unclearObserver?.disconnect()
@@ -2030,5 +2112,59 @@ onUnmounted(() => {
   opacity: 1 !important;
   background: var(--kk-danger-soft);
   color: var(--kk-danger);
+}
+/* お気に入り（★）。番号のすぐ下。付いていないときは薄い☆、付いたらオレンジの★で、行にもうっすら色を付ける */
+.kk-row-star {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--kk-ink-faint);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, background-color 0.15s, color 0.15s;
+}
+.kk-row-star svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.kk-row-star:hover,
+.kk-row-star:focus-visible {
+  opacity: 1;
+  background: var(--kk-star-soft);
+  color: var(--kk-star);
+}
+.kk-row-star.is-on {
+  opacity: 1;
+  color: var(--kk-star);
+}
+.kk-row-star.is-on svg {
+  fill: currentColor;
+}
+.kk-item.is-starred {
+  background: var(--kk-star-soft);
+  border-radius: 8px;
+}
+/* お気に入りの画面から飛んできた項目を一瞬光らせる */
+.kk-item.is-flash {
+  animation: kk-star-flash 1.6s ease-out;
+}
+@keyframes kk-star-flash {
+  0%,
+  30% {
+    box-shadow: 0 0 0 2px var(--kk-star);
+  }
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
 }
 </style>

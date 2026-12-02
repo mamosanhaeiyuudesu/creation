@@ -64,6 +64,12 @@ export async function ensureTables(db: any): Promise<void> {
       tags TEXT NOT NULL DEFAULT ''
     )`,
     `CREATE INDEX IF NOT EXISTS idx_record_tags_user ON record_tags (user_id)`,
+    `CREATE TABLE IF NOT EXISTS record_stars (
+      record_id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      items TEXT NOT NULL DEFAULT ''
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_record_stars_user ON record_stars (user_id)`,
     `CREATE TABLE IF NOT EXISTS minute_jobs (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
