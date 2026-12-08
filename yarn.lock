@@ -14498,6 +14498,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"yokohama@workspace:apps/production/yokohama":
+  version: 0.0.0-use.local
+  resolution: "yokohama@workspace:apps/production/yokohama"
+  dependencies:
+    "@nuxtjs/tailwindcss": "npm:^6.14.0"
+    cytoscape: "npm:^3.34.0"
+    nuxt: "npm:^4.5.2"
+    typescript: "npm:~5.9"
+    vue-tsc: "npm:^3.3.11"
+  languageName: unknown
+  linkType: soft
+
 "youch-core@npm:^0.3.3":
   version: 0.3.3
   resolution: "youch-core@npm:0.3.3"

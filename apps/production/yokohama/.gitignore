@@ -1,0 +1,4 @@
+# 会議録の本文は公開の了承を得ていないので git に入れない
+raw/
+src/public/data/
+.env

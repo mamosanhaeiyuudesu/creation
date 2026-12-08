@@ -28,6 +28,8 @@ const KIKIGAKI_URL = externalUrl(3009, 'https://kikigaki.insightlens.jp')
 const MANABI_URL = externalUrl(3010, 'https://manabi.insightlens.jp')
 const MIYAKO_URL = externalUrl(3020, 'https://miyako.insightlens.jp')
 const GENOGRAM_URL = externalUrl(3008, 'https://genogram.insightlens.jp')
+// 横浜市会の試作は手元だけで未公開なので、本番の一覧には出さない（下で import.meta.dev のときだけ足す）
+const YOKOHAMA_URL = 'http://localhost:3022'
 
 export const SECTIONS: Section[] = [
   {
@@ -39,6 +41,7 @@ export const SECTIONS: Section[] = [
       { path: '/nikki', icon: '🌷', name: '日記', desc: 'カレンダーの日を選んで話すだけ。その日の手応えの残る出来事をAIが拾って横並びに残す。', tags: ['要ログイン', 'Google連携'] },
       { path: MANABI_URL, icon: '✅', name: 'マナビー', desc: 'テーマを書くとAIが選択式の問題をつくる学びのドリル。URLで送れば同じ問題を解いてもらえる。みんなの問題や、授業用のA4問題集（PDF）も。', tags: ['ログイン不要', '共有リンク', '別ドメイン'] },
       { path: MIYAKO_URL, icon: '🏝️', name: '宮古島市議会 議事録', desc: '最新の定例会でよく議論された言葉をワードクラウドで。全体像・年別・議員別・キーワード検索とAI解説も。', tags: ['ログイン不要', '別ドメイン'] },
+      ...(import.meta.dev ? [{ path: YOKOHAMA_URL, icon: '⚓', name: '横浜市会 議事録（試作）', desc: '直近の定例会でよく議論された言葉、分類ごとの全体像、キーワード検索とAI分析。手元だけで未公開。', tags: ['手元のみ', '別ポート'] }] : []),
       { path: '/ai-manager', icon: '🤖', name: 'AI管理', desc: 'AIを呼んでいる場所ごとに、モデル・オプション・プロンプトがいつどう変わってきたかを履歴で見る。', tags: ['要ログイン'] },
       { path: '/palette', icon: '🎨', name: 'palette', desc: 'FLUX に自分の LoRA を載せて画像を生成。日本語で書くと英語プロンプトに変換。画像→画像、テキストからインスタ用の読み上げ動画づくりにも対応。', tags: ['要ログイン'] },
       { path: '/games/panel-de-pon', icon: '🎴', name: 'パネルでポン', desc: 'SFC版パネルでポンをブラウザで。パネルを入れ替えて3つ以上並べて消す。' },

@@ -1,0 +1,151 @@
+<script setup lang="ts">
+type YokohamaPage = 'trend' | 'network' | 'keyword'
+
+const props = defineProps<{
+  activePage: YokohamaPage
+}>()
+
+// 全体像（ネットワーク図）はスマホでは開けない（network.vue が直近の傾向へ飛ばす）のでスマホのタブには出さない
+const tabs = computed(() => [
+  { page: 'trend' as const, label: '直近の傾向', mobileLabel: '直近の傾向', to: '/' },
+  { page: 'network' as const, label: '全体像を見る', mobileLabel: '', to: '/network' },
+  { page: 'keyword' as const, label: '検索して見る', mobileLabel: '検索して見る', to: '/keyword' },
+])
+const mobileTabs = computed(() => tabs.value.filter(t => t.mobileLabel))
+const isActive = (page: YokohamaPage) => props.activePage === page
+</script>
+
+<template>
+  <header class="miyako-head">
+    <div class="max-w-[1600px] mx-auto px-3 md:px-4">
+      <div class="flex items-center gap-3 min-h-[56px]">
+        <!-- ロゴ（キキガキ本番版と同じ、青い角丸のマーク＋青い文字） -->
+        <NuxtLink to="/" class="miyako-logo">
+          <span class="miyako-logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 20h16" /><path d="M7 20v-7M12 20V8M17 20v-4" /><path d="M4 9l8-5 8 5" /></svg>
+          </span>
+          <span class="truncate">横浜市会・議事録データ分析</span>
+        </NuxtLink>
+
+        <!-- PC のタブ -->
+        <nav class="hidden md:flex items-center gap-0.5 ml-2">
+          <template v-for="tab in tabs" :key="tab.page">
+            <span v-if="isActive(tab.page)" class="miyako-tab is-active" aria-current="page">
+              <span class="hidden xl:inline">{{ tab.label }}</span>
+              <span class="xl:hidden">{{ tab.mobileLabel || tab.label }}</span>
+            </span>
+            <NuxtLink v-else :to="tab.to" class="miyako-tab">
+              <span class="hidden xl:inline">{{ tab.label }}</span>
+              <span class="xl:hidden">{{ tab.mobileLabel || tab.label }}</span>
+            </NuxtLink>
+          </template>
+        </nav>
+
+        <div class="flex items-center flex-wrap gap-y-1.5 gap-x-4 ml-auto shrink-0">
+          <span class="text-[11px] text-[#8593a3]">試作（非公開）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- スマホのタブ（2段目） -->
+    <nav class="flex md:hidden miyako-mobile-tabs">
+      <template v-for="tab in mobileTabs" :key="tab.page">
+        <span v-if="isActive(tab.page)" class="mobile-tab is-active" aria-current="page">{{ tab.mobileLabel }}</span>
+        <NuxtLink v-else :to="tab.to" class="mobile-tab">{{ tab.mobileLabel }}</NuxtLink>
+      </template>
+    </nav>
+  </header>
+</template>
+
+<style scoped>
+/* キキガキ本番版のヘッダー（白い帯＋細い罫線）に合わせている */
+.miyako-head {
+  background: #fff;
+  border-bottom: 1px solid #dbe4ef;
+}
+
+.miyako-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: clamp(14px, 1.6vw, 17px);
+  font-weight: 700;
+  color: #1d6fd6;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.miyako-logo-mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 7px;
+  background: #1d6fd6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.miyako-logo-mark svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* タブはキキガキの左メニューの項目と同じ見た目（選択中は薄い青の面＋太字） */
+.miyako-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #4b5868;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.miyako-tab:hover {
+  background: #f1f6fc;
+  color: #1f2a37;
+}
+.miyako-tab.is-active {
+  background: #e6f0fb;
+  color: #134c9c;
+  font-weight: 700;
+  cursor: default;
+}
+
+@media (max-width: 1279px) {
+  .miyako-tab {
+    padding: 0.4rem 0.55rem;
+    font-size: 13.5px;
+  }
+}
+
+.miyako-mobile-tabs {
+  border-top: 1px solid #dbe4ef;
+}
+.mobile-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  font-size: 13.5px;
+  color: #4b5868;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s;
+}
+.mobile-tab.is-active {
+  color: #134c9c;
+  font-weight: 700;
+  border-bottom-color: #1d6fd6;
+}
+
+</style>

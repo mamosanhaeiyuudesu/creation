@@ -1,0 +1,8 @@
+node_modules/
+public/shots/
+public/voice/
+public/bgm.wav
+bgm/
+recordings/
+.DS_Store
+out/

@@ -1,0 +1,20 @@
+{
+  "name": "diary-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx DiaryShort out/diary-short.mp4",
+    "narration": "node narration.mjs",
+    "bgm": "node bgm.mjs",
+    "render:final": "remotion render src/index.jsx DiaryShort out/diary-short-final.mp4 --props='{\"narration\":true,\"bgm\":true}'",
+    "render:bgm": "remotion render src/index.jsx DiaryShort out/diary-short-bgm.mp4 --props='{\"bgm\":true}'"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "@remotion/google-fonts": "^4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  }
+}

@@ -29,7 +29,8 @@ apps/
 └── production/     # 一般ユーザー向けの本番サービス（専用D1・専用ドメイン）
     ├── kikigaki/   # キキガキ本番版（Firebase Auth + Stripe + D1。Cloudflare Workers）
     ├── manabi/     # まなび本番版（ログイン・課金なし。専用D1。Cloudflare Workers）
-    └── miyako/     # 宮古島市議会の議事録分析（ログイン・課金なし。専用D1。Cloudflare Workers）
+    ├── miyako/     # 宮古島市議会の議事録分析（ログイン・課金なし。専用D1。Cloudflare Workers）
+    └── yokohama/   # 横浜市会の議事録分析の試作（手元だけ・未公開。:3022）
 ```
 
 `apps/production/` 配下も yarn workspaces の対象（ルート `package.json` の `workspaces` に
@@ -48,6 +49,8 @@ apps/
 `apps/production/manabi/` → キーワード: **まなび・manabi・manabi.insightlens.jp・学びドリル・osarai**（ai-tools の `/manabi` は撤去済み）
 
 `apps/production/miyako/` → キーワード: **miyako・宮古議事録・議事録分析・miyako.insightlens.jp**（ai-tools の `/miyako` は撤去済み。紹介LPの「miyako-promotion」は `apps/miyako-promotion/`）
+
+`apps/production/yokohama/` → キーワード: **yokohama・横浜市会・横浜議事録**（未公開の試作。詳細は `apps/production/yokohama/README.md`）
 
 `apps/production/kikigaki/` → キーワード: **キキガキ・kikigaki・キキガキ本番版・kikigaki.insightlens.jp・課金・Stripe・ログイン(Firebase)**
 
